@@ -466,9 +466,9 @@ pub fn audit(root: &Path) -> Result<(), Fail> {
 #[cfg(test)]
 mod tests {
     use super::{
-        action_reference_is_pinned, dependency_updates_are_confined, docker_credentials_are_confined,
-        immutable_image, pipeline_lifecycle_is_complete, sdk_update_preserves_project_content,
-        sha256, workflow_history_is_complete,
+        action_reference_is_pinned, dependency_updates_are_confined,
+        docker_credentials_are_confined, immutable_image, pipeline_lifecycle_is_complete,
+        sdk_update_preserves_project_content, sha256, workflow_history_is_complete,
     };
 
     #[test]
@@ -664,7 +664,10 @@ mod tests {
         assert!(sdk_update_preserves_project_content(workflow));
         for changed in [
             workflow.replace("sh bootstrap/render.sh", "sh other.sh"),
-            workflow.replace("prismpm lock check && node bootstrap/check-project.mjs", "true"),
+            workflow.replace(
+                "prismpm lock check && node bootstrap/check-project.mjs",
+                "true",
+            ),
             workflow.replace("bootstrap/check-sdk-update-paths.sh", "true"),
             format!("{workflow}\nrepository: UOR-Foundation/template\n"),
             format!("{workflow}\npath: .template-policy\n"),
