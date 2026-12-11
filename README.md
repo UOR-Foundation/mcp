@@ -74,8 +74,9 @@ state: the host holds the task table ([TASKS.md](TASKS.md)).
   2026-07-28 schema are run over the served core, and that file lists, scenario by scenario,
   what passes and what does not. No other protocol capability is registered and none is
   claimed.
-- The repository is not bound to a PrismPM SDK release (#4): `prismpm.lock` and
-  `template.lock` are absent, so `just vv` and the devcontainer cannot run.
+- The repository has an immutable SDK candidate selected by `prismpm.lock` (#4).
+  `just vv` remains the complete SDK acceptance gate; the superseded universal
+  governance lock is retired. A candidate pin is not a production release claim.
 - v0.1.0 is tracked in #16.
 
 v0.1 is scoped to Streamable HTTP. stdio servers, MCP Apps and resource-server
@@ -84,11 +85,11 @@ conformance claim is made for them (#15).
 
 ## Repository
 
-This is an instance of the [UOR template](https://github.com/UOR-Foundation/template).
+This repository follows the technology-neutral [Foundation governance baseline](GOVERNANCE.md) and its own product acceptance contract.
 
 - [AGENTS.md](AGENTS.md) sets the rules every change follows (R1–R6).
-- [TEMPLATE-CONTRACT.md](TEMPLATE-CONTRACT.md) defines inherited policy and the
-  SDK and template update process.
+- [GOVERNANCE.md](GOVERNANCE.md) routes common governance; the repository-local SDK
+  update process preserves the independent product pins.
 - [VERIFICATION.md](VERIFICATION.md) defines the acceptance boundary; `just vv`
   is the complete gate.
 - [CI.md](CI.md) describes the workflow that runs every gate that works without
