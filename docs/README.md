@@ -1,0 +1,12 @@
+# Documentation and ownership register
+
+| Area | Source |
+| --- | --- |
+| Protocol model and exports | [`src`](../src), [`crates`](../crates), [`language`](../language) |
+| Claim model and evidence | [`model`](../model), [CONFORMANCE.md](../CONFORMANCE.md), [`features`](../features) |
+| Protocol behavior | [TRANSPORT.md](../TRANSPORT.md), [TOOLS.md](../TOOLS.md), [RESOURCES.md](../RESOURCES.md), [TASKS.md](../TASKS.md), [LIFECYCLE.md](../LIFECYCLE.md) |
+| Independent acceptance | [CI.md](../CI.md), [CONFORMANCE-RUN.md](../CONFORMANCE-RUN.md), [VERIFICATION.md](../VERIFICATION.md) |
+| SDK and compiler pins | [`prismpm.lock`](../prismpm.lock), [`lexlean.lock`](../lexlean.lock), [`standards.lock`](../standards.lock), [Justfile](../Justfile) |
+| Governance and authority | [GOVERNANCE.md](../GOVERNANCE.md), [AGENTS.md](../AGENTS.md), [SECURITY.md](../SECURITY.md) |
+
+Accountable project appointments must be established by the accepted Foundation process; no new appointment is asserted.

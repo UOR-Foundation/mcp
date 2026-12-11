@@ -1,7 +1,6 @@
-# Project gates that run without the PrismPM SDK. The template's bootstrap
-# workflow stays the authority and is unchanged; this one gives every pull request
-# the LexLean and cargo evidence that `just vv` will later include, ahead of the
-# SDK binding. Each step reports a failure as an annotation holding the last
+# Project gates that run without the PrismPM SDK. The repository's bootstrap
+# workflow remains an independent acceptance boundary; this workflow gives each pull request
+# the additional LexLean, Cargo and protocol-oracle evidence described in CI.md. Each step reports a failure as an annotation holding the last
 # lines of its output (.github/lexlean-ci/lib.sh, `gate`).
 name: lexlean
 

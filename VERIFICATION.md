@@ -1,13 +1,11 @@
-# Universal verification policy
+# MCP verification policy
 
-Every `uor/template-contract/1` repository satisfies this policy through the
-same locked SDK entrypoint. Project-owned verification documentation maps its
-features, diagnostics, standards, targets, and planted defects to concrete
-evidence.
+This repository retains its independent product verification under `just vv` in the exact pinned SDK. Governance structure is checked separately in the existing bootstrap job. Product evidence maps features, diagnostics, standards, targets, and planted defects to concrete results.
 
 | Boundary | Required check |
 | --- | --- |
-| template | `prismpm template check` verifies the exact universal file bytes, contract boundary, policy-input revision, and clean native regeneration in an isolated copy |
+| isolated regeneration | `node bootstrap/check-project.mjs` runs the project-owned `just model-write` in a separate copy and compares exact CONFORMANCE.md bytes; the fixture rejects drift, failed writer and symlink |
+| governance | committed-document structural validation in the existing bootstrap job, with a planted deletion; this is not product acceptance or provider configuration |
 | SDK | `prismpm lock check` verifies the immutable SDK manifest and complete artifact inventory selected by `prismpm.lock` |
 | model | `just model-write` reproduces project-owned `CONFORMANCE.md`; `just vv` rejects stale or independently edited generated evidence |
 | acceptance | `just vv` is the one complete local/devcontainer/CI gate and includes every project-specific positive and negative check |
@@ -26,14 +24,14 @@ falsifiable:
 - an unmodeled public diagnostic or always-pass negative oracle fails R5; and
 - a non-production, mutable, or unresolved shipped dependency fails R6.
 
-The universal bootstrap workflow has no publication or deployment credential.
+The repository bootstrap workflow has no publication or deployment credential.
 It reads the exact image from `prismpm.lock`, confirms multi-platform Buildx and
 the devcontainer CLI, and invokes the repository's own `just vv` on pinned
 Linux runners. It copies only Docker's credential configuration into an
 ephemeral directory; host CLI plugins never enter the SDK command search path.
 Buildx state uses a separate private writable directory on the container's
 ephemeral `/tmp` mount, never the read-only credential directory or its parent.
-The native bootstrap guard rejects missing, misplaced or duplicate Buildx
+The local bootstrap guard rejects missing, misplaced or duplicate Buildx
 configuration, missing temporary storage, and permissive state creation.
 The reviewed container script must contain exactly one `umask 077` directive,
 before its first Buildx command.
@@ -43,3 +41,7 @@ cannot generate the sole policy that authorizes PrismPM.
 This file does not assert that any particular product capability passed. Those
 claims belong to the project model, generated `CONFORMANCE.md`, and its
 project-owned verification evidence.
+
+The universal Template contract and its policy-byte lock are retired; [TEMPLATE-VERIFICATION.md](TEMPLATE-VERIFICATION.md) preserves the historical evidence, not a current acceptance assertion. The existing SDK update environment name is retained to preserve its access boundary. New gate qualification results must be recorded at the tested revision; this document does not claim a hosted pass for the proposed migration.
+
+The independent [CI and protocol-oracle gates](CI.md) remain in force, including schema, server-suite, generated exports and exact failure classification. No protocol conformance or release result is inferred from governance qualification.

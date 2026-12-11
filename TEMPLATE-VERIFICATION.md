@@ -1,3 +1,7 @@
+# Historical verification evidence (retired universal contract)
+
+The following record is preserved verbatim as historical evidence, not current qualification. Current verification requirements are in [VERIFICATION.md](VERIFICATION.md).
+
 # Template repository verification
 
 This repository's `just vv` instantiates the universal verification policy in

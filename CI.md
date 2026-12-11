@@ -2,13 +2,12 @@
 
 `.github/workflows/lexlean.yml` runs every gate of `just vv` that does not need
 the PrismPM SDK image, with the compiler and the production exports the SDK image
-does not run. The template's `bootstrap` workflow is unchanged and remains the
-acceptance boundary (`VERIFICATION.md`): it runs `just vv` inside the locked SDK
-image (`prismpm.lock`, MCP#4) and is green on `main`, so it must be green on a pull
-request. This workflow does not replace it and is not a reduced path to release.
+does not run. The repository-owned `bootstrap` workflow remains an acceptance boundary
+(`VERIFICATION.md`): it runs `just vv` inside the locked SDK image (`prismpm.lock`, MCP#4)
+and checks committed governance structure. A pull request requires actual passing evidence. This workflow does not replace it and is not a reduced path to release.
 
 The SDK image's `just vv` runs `cargo test --workspace` with the pinned suite absent
-(the template's locked-dependency rule R6 forbids fetching it there), so no test of
+(the repository's retained locked-dependency rule R6 forbids fetching it there), so no test of
 the workspace may need the installed conformance suite, and none may need node
 beyond what the SDK image supplies to `xtask`. The tests that run a node oracle or
 read the installed suite are `#[ignore]`d with a reason naming the conformance job;
@@ -27,8 +26,9 @@ ignores (CF-08).
 
 ## Not run here
 
-- `cargo xtask audit-bootstrap` (and so `xtask validate`), `prismpm template check`
-  and `prismpm lock check`; `just vv` runs them in the SDK image.
+- `cargo xtask audit-bootstrap` (and so `xtask validate`), `prismpm lock check`,
+  and the isolated regeneration and SDK update path tests in `just product-check`;
+  `just vv` runs them in the SDK image.
 - `cargo test --workspace` already includes the `repo-conformance` scenarios that
   `just bdd` runs.
 

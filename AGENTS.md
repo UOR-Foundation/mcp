@@ -1,10 +1,8 @@
 # Repository instructions
 
-These rules apply to every repository carrying `uor/template-contract/1`.
-Project documentation names the repository's authoritative model, generated
-outputs, and additional acceptance gates.
+These repository-specific product rules apply to MCP. The Foundation's technology-neutral baseline is routed through [GOVERNANCE.md](GOVERNANCE.md), [SECURITY.md](SECURITY.md), [ARCHITECTURE_INDEX.md](ARCHITECTURE_INDEX.md) and [VERIFICATION.md](VERIFICATION.md). The common governance baseline does not require PrismPM or any particular runtime; this repository's product verification independently uses its pinned SDK.
 
-## Universal rules
+## Product verification rules
 
 | Rule | Requirement |
 | --- | --- |
@@ -36,18 +34,15 @@ release. An empty repository arms anti-vacuity checks so the first registered
 capability must add its scenario and test; an empty register is not itself a
 claim that product behavior exists.
 
-## SDK and template boundary
+## Product SDK boundary
 
 - Use PrismPM only through the immutable SDK image in `prismpm.lock`.
 - Do not add a vendored, submodule, path, Git, host-tool, or workflow-only
   implementation of SDK behavior.
 - The digest-pinned devcontainer and the full-commit-pinned shared Action call
   the same public CLI contract.
-- `prismpm template check` is read-only. Template changes arrive only as a
-  reviewable pull request generated from an exact template policy revision.
-- Universal policy files are byte-bound by `template.lock`. Put generated or
-  product-specific verification evidence in project-owned files; never edit a
-  universal file to make one repository's result pass.
+- `just product-check` complements the local bootstrap audit in `just model` with actual SDK admission and isolated regeneration without modifying source. SDK updates use the reviewed repository-local renderer and protected proposal workflow; preserve independent LexLean, PrismPM, standards, oracle and protocol conformance evidence.
+- The former Foundation-wide `template.lock` and universal byte-binding policy are retired. Amend governance through scoped reviewed pull requests, not SDK rendering. Retain all project-owned model and product checks.
 
 ## Gate quality
 
@@ -59,3 +54,5 @@ conditionally omitted, stale, or wrong-file results.
 
 Comments explain why a decision exists. The implementation and model already
 say what it does.
+
+Use Qortara Logic where authorized and available, or the portable document, Git and review path when unavailable. Never treat a tool verdict as new authority. Report unexecuted or failed checks and preserve exact-revision evidence.
