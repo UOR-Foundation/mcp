@@ -5,17 +5,6 @@ use std::path::{Path, PathBuf};
 use crate::Fail;
 use sha2::{Digest, Sha256};
 
-const UNIVERSAL_POLICY_PATHS: [&str; 7] = [
-    ".devcontainer/devcontainer.json",
-    ".github/workflows/bootstrap.yml",
-    "AGENTS.md",
-    "VERIFICATION.md",
-    "prismpm.lock",
-    "template-contract.json",
-    "template.lock",
-];
-const PROJECT_CONTENT_PATHS: [&str; 1] = ["CONFORMANCE.md"];
-
 fn read(root: &Path, path: &str) -> Result<String, Fail> {
     Ok(std::fs::read_to_string(root.join(path))
         .map_err(|error| format!("reading {path}: {error}"))?)
@@ -58,10 +47,6 @@ fn sha256(bytes: &[u8]) -> String {
         .map(|byte| format!("{byte:02x}"))
         .collect::<String>();
     format!("sha256:{hex}")
-}
-
-fn content_matches(bytes: &[u8], expected: &str) -> bool {
-    sha256(bytes) == expected
 }
 
 fn docker_credentials_are_confined(devcontainer: &str, bootstrap: &str) -> bool {
@@ -107,18 +92,6 @@ fn docker_credentials_are_confined(devcontainer: &str, bootstrap: &str) -> bool 
         && private_umask
 }
 
-fn policy_boundary_is_canonical(universal: &[&str], project: &[&str], required: &[&str]) -> bool {
-    let mut union = universal.to_vec();
-    union.extend(project.iter().copied());
-    union.sort_by(|left, right| left.as_bytes().cmp(right.as_bytes()));
-    universal == UNIVERSAL_POLICY_PATHS
-        && project == PROJECT_CONTENT_PATHS
-        && union == required
-        && union
-            .windows(2)
-            .all(|pair| pair[0].as_bytes() < pair[1].as_bytes())
-}
-
 fn workflow_history_is_complete(source: &str) -> bool {
     source.split("\n      - ").all(|step| {
         !step.contains("uses: actions/checkout@")
@@ -129,110 +102,18 @@ fn workflow_history_is_complete(source: &str) -> bool {
     })
 }
 
-fn update_preserves_project_content(source: &str) -> bool {
-    source.lines().find_map(|line| {
-        line.trim()
-            .strip_prefix("for path in ")
-            .and_then(|line| line.strip_suffix("; do"))
-    }) == Some("AGENTS.md VERIFICATION.md template-contract.json .github/workflows/bootstrap.yml")
-        && source.contains("prismpm.lock standards.lock template-contract.json template.lock")
-        && source.contains("test \"$(git -C .template-policy rev-parse HEAD)\" = \"$TEMPLATE_REVISION\"")
-        && source.contains("--volume \"$PWD/.template-policy:/template-policy:ro\"")
-        && source.contains("/template-policy/bootstrap/render.mjs \"$SDK_IMAGE\" \"$ACTION_REFERENCE\" \"$TEMPLATE_REVISION\" /sdk-platforms")
-        && !source.contains(".github/workflows/ci.yml")
-        && !source.contains(".github/workflows/honesty.yml")
-        && !source.contains(".github/actions/prismpm")
-}
-
-fn audit_policy_files(root: &Path, lock: &serde_json::Value) -> Result<(), Fail> {
-    let contract_bytes = std::fs::read(root.join("template-contract.json"))?;
-    let contract: serde_json::Value = serde_json::from_slice(&contract_bytes)?;
-    if serde_json::to_vec(&contract)? != contract_bytes {
-        return Err("template-contract.json is not canonical JSON".into());
-    }
-    let expected_keys = [
-        "project_content_paths",
-        "required_paths",
-        "schema",
-        "universal_policy_paths",
-        "version",
-    ];
-    if contract
-        .as_object()
-        .is_none_or(|object| object.keys().map(String::as_str).ne(expected_keys))
-        || contract["schema"] != "uor/template-contract/1"
-        || contract["version"] != "1.0.0"
-    {
-        return Err("template contract schema or version is unsupported".into());
-    }
-    let universal = contract["universal_policy_paths"]
-        .as_array()
-        .ok_or("template contract has no universal_policy_paths")?
-        .iter()
-        .map(|value| {
-            value
-                .as_str()
-                .ok_or("universal policy path is not a string")
-        })
-        .collect::<Result<Vec<_>, _>>()?;
-    let project = contract["project_content_paths"]
-        .as_array()
-        .ok_or("template contract has no project_content_paths")?
-        .iter()
-        .map(|value| value.as_str().ok_or("project content path is not a string"))
-        .collect::<Result<Vec<_>, _>>()?;
-    let required = contract["required_paths"]
-        .as_array()
-        .ok_or("template contract has no required_paths")?
-        .iter()
-        .map(|value| value.as_str().ok_or("required path is not a string"))
-        .collect::<Result<Vec<_>, _>>()?;
-    if !policy_boundary_is_canonical(&universal, &project, &required) {
-        return Err("template contract path boundary is not canonical or disjoint".into());
-    }
-    if lock["contract_digest"] != sha256(&contract_bytes) {
-        return Err("template.lock contract digest is stale".into());
-    }
-    let mut expected = universal
-        .iter()
-        .filter(|path| **path != "template.lock")
-        .map(|path| (*path).to_owned())
-        .collect::<Vec<_>>();
-    expected.sort_by(|left, right| left.as_bytes().cmp(right.as_bytes()));
-    expected.dedup();
-
-    let policy_files = lock["policy_files"]
-        .as_array()
-        .ok_or("template.lock has no policy_files")?;
-    let observed = policy_files
-        .iter()
-        .map(|row| -> Result<String, Fail> {
-            let object = row.as_object().ok_or("policy_files row is not an object")?;
-            if object.len() != 2 || !object.contains_key("path") || !object.contains_key("sha256") {
-                return Err("policy_files row is not closed".into());
-            }
-            let path = row["path"]
-                .as_str()
-                .ok_or("policy_files path is not a string")?;
-            let digest = row["sha256"]
-                .as_str()
-                .ok_or("policy_files sha256 is not a string")?;
-            let bytes = std::fs::read(root.join(path))?;
-            if !content_matches(&bytes, digest) {
-                return Err(format!("universal policy drift: {path}").into());
-            }
-            Ok(path.to_owned())
-        })
-        .collect::<Result<Vec<_>, Fail>>()?;
-    if observed != expected {
-        return Err("template.lock policy_files does not close the universal policy paths".into());
-    }
-    let tree_bytes = serde_json::to_vec(policy_files)?;
-    let expected_tree = sha256(&tree_bytes);
-    if lock["policy_tree_sha256"].as_str() != Some(expected_tree.as_str()) {
-        return Err("template.lock policy tree digest is stale".into());
-    }
-    Ok(())
+fn sdk_update_preserves_project_content(source: &str) -> bool {
+    source.contains("sh bootstrap/render.sh")
+        && source.contains("prismpm lock check && node bootstrap/check-project.mjs")
+        && source.contains("git diff --check")
+        && source.contains("git apply --check")
+        && source
+            .matches("git show HEAD:bootstrap/check-sdk-update-paths.sh | bash")
+            .count()
+            == 3
+        && !source.contains(".template-policy")
+        && !source.contains("repository: UOR-Foundation/template")
+        && !source.contains("template check")
 }
 
 fn audit_sdk_inventory(lock: &serde_json::Value) -> Result<(), Fail> {
@@ -279,7 +160,7 @@ fn compare_sdk_inventory(
                 "prismpm.lock native artifact inventory disagrees with the running SDK".into(),
             );
         }
-        // The complete template-check also invokes the SDK's closed /2
+        // The complete product-check also invokes the SDK's closed /2
         // validator for the index and child bindings. This independent gate
         // compares the actual executing native inventory without a fallback.
         return Ok(());
@@ -413,7 +294,7 @@ fn dependency_updates_are_confined(source: &str) -> bool {
         })
 }
 
-/// Keep SDK/template updates owned by their release flow, without disabling dependency maintenance.
+/// Keep SDK updates owned by their release flow, without disabling dependency maintenance.
 pub fn audit_dependency_updates(root: &Path) -> Result<(), Fail> {
     if !dependency_updates_are_confined(&read(root, ".github/dependabot.yml")?) {
         return Err("Dependabot policy must use canonical JSON-form YAML, exclude only the locked bootstrap and SDK action, and retain weekly Actions/Cargo maintenance".into());
@@ -427,7 +308,7 @@ pub fn audit(root: &Path) -> Result<(), Fail> {
     audit_dependency_updates(root)?;
     if root.join(".github/actions/prismpm").exists() {
         return Err(
-            "the template must consume the shared PrismPM action, not a copied wrapper".into(),
+            "the project must consume the shared PrismPM action, not a copied wrapper".into(),
         );
     }
     let sdk_lock_bytes = std::fs::read(root.join("prismpm.lock"))
@@ -441,27 +322,15 @@ pub fn audit(root: &Path) -> Result<(), Fail> {
         .filter(|value| immutable_image(value))
         .ok_or("prismpm.lock does not select an immutable lowercase SDK manifest digest")?;
     audit_sdk_inventory(&lock)?;
-    let template_lock_bytes = std::fs::read(root.join("template.lock"))
-        .map_err(|error| format!("template.lock is required: {error}"))?;
-    let template_lock: serde_json::Value = serde_json::from_slice(&template_lock_bytes)?;
-    if serde_json::to_vec(&template_lock)? != template_lock_bytes {
-        return Err("template.lock is not canonical JSON".into());
+    for retired in [
+        "template.lock",
+        "template-contract.json",
+        ".github/workflows/template-update.yml",
+    ] {
+        if root.join(retired).exists() {
+            return Err(format!("retired governance input reintroduced: {retired}").into());
+        }
     }
-    if template_lock["schema"] != "uor/template-lock/1"
-        || template_lock["sdk_image"] != image
-        || template_lock["template_repository"] != "https://github.com/UOR-Foundation/template"
-        || !template_lock["template_revision"]
-            .as_str()
-            .is_some_and(|revision| {
-                revision.len() == 40
-                    && revision
-                        .bytes()
-                        .all(|byte| byte.is_ascii_hexdigit() && !byte.is_ascii_uppercase())
-            })
-    {
-        return Err("template.lock identity is stale or mutable".into());
-    }
-    audit_policy_files(root, &template_lock)?;
     let devcontainer = read(root, ".devcontainer/devcontainer.json")?;
     let devcontainer_value: serde_json::Value = serde_json::from_str(&devcontainer)?;
     let mounts = devcontainer_value["mounts"].as_array();
@@ -527,9 +396,9 @@ pub fn audit(root: &Path) -> Result<(), Fail> {
             return Err(format!("{} contains a floating workflow input", path.display()).into());
         }
     }
-    if !update_preserves_project_content(&read(root, ".github/workflows/template-update.yml")?) {
+    if !sdk_update_preserves_project_content(&read(root, ".github/workflows/sdk-update.yml")?) {
         return Err(
-            "template updates overwrite project-owned inputs or omit a derived lock".into(),
+            "SDK update must use the local reviewed renderer and preserve project inputs".into(),
         );
     }
 
@@ -597,10 +466,9 @@ pub fn audit(root: &Path) -> Result<(), Fail> {
 #[cfg(test)]
 mod tests {
     use super::{
-        action_reference_is_pinned, content_matches, dependency_updates_are_confined,
-        docker_credentials_are_confined, immutable_image, pipeline_lifecycle_is_complete,
-        policy_boundary_is_canonical, sha256, update_preserves_project_content,
-        workflow_history_is_complete, PROJECT_CONTENT_PATHS, UNIVERSAL_POLICY_PATHS,
+        action_reference_is_pinned, dependency_updates_are_confined, docker_credentials_are_confined,
+        immutable_image, pipeline_lifecycle_is_complete, sdk_update_preserves_project_content,
+        sha256, workflow_history_is_complete,
     };
 
     #[test]
@@ -791,27 +659,18 @@ mod tests {
     }
 
     #[test]
-    fn project_overwrite_plant_is_rejected() {
-        let workflow = include_str!("../../.github/workflows/template-update.yml");
-        assert!(update_preserves_project_content(workflow));
-        assert!(!update_preserves_project_content(&workflow.replace(
-            "for path in AGENTS.md",
-            "for path in bootstrap/render.sh AGENTS.md"
-        )));
-        assert!(!update_preserves_project_content(
-            &workflow.replace("prismpm.lock standards.lock", "prismpm.lock")
-        ));
-        assert!(!update_preserves_project_content(&workflow.replace(
-            "/template-policy/bootstrap/render.mjs",
-            "bootstrap/render.mjs"
-        )));
-        assert!(!update_preserves_project_content(&workflow.replace(
-            "$PWD/.template-policy:/template-policy:ro",
-            "$PWD/.template-policy:/template-policy"
-        )));
-        assert!(!update_preserves_project_content(&format!(
-            "{workflow}\n          rm -f .github/workflows/honesty.yml\n"
-        )));
+    fn sdk_update_cannot_restore_universal_policy_or_skip_local_evidence() {
+        let workflow = include_str!("../../.github/workflows/sdk-update.yml");
+        assert!(sdk_update_preserves_project_content(workflow));
+        for changed in [
+            workflow.replace("sh bootstrap/render.sh", "sh other.sh"),
+            workflow.replace("prismpm lock check && node bootstrap/check-project.mjs", "true"),
+            workflow.replace("bootstrap/check-sdk-update-paths.sh", "true"),
+            format!("{workflow}\nrepository: UOR-Foundation/template\n"),
+            format!("{workflow}\npath: .template-policy\n"),
+        ] {
+            assert!(!sdk_update_preserves_project_content(&changed));
+        }
     }
 
     #[test]
@@ -831,13 +690,6 @@ mod tests {
             "localhost:65536/prismpm-sdk@sha256:{}",
             "a".repeat(64)
         )));
-    }
-
-    #[test]
-    fn universal_policy_drift_plant_is_rejected() {
-        let recorded = sha256(b"reviewed policy\n");
-        assert!(content_matches(b"reviewed policy\n", &recorded));
-        assert!(!content_matches(b"changed policy\n", &recorded));
     }
 
     #[test]
@@ -903,23 +755,6 @@ docker buildx version
         ] {
             assert!(!docker_credentials_are_confined(devcontainer, &changed));
         }
-    }
-
-    #[test]
-    fn narrowed_policy_boundary_plant_is_rejected() {
-        let mut required = UNIVERSAL_POLICY_PATHS.to_vec();
-        required.extend(PROJECT_CONTENT_PATHS);
-        required.sort_by(|left, right| left.as_bytes().cmp(right.as_bytes()));
-        assert!(policy_boundary_is_canonical(
-            &UNIVERSAL_POLICY_PATHS,
-            &PROJECT_CONTENT_PATHS,
-            &required,
-        ));
-        assert!(!policy_boundary_is_canonical(
-            &UNIVERSAL_POLICY_PATHS[..6],
-            &PROJECT_CONTENT_PATHS,
-            &required,
-        ));
     }
 
     #[test]
