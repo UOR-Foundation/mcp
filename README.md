@@ -1,16 +1,16 @@
-![mcp provisional UOR Foundation illustration, not an approved project mark](assets/readme-banner-PLACEHOLDER.png)
+![MCP: Model Context Protocol](assets/readme-banner.webp)
 
-*Illustrative PNG placeholder; project branding pending UOR Foundation review.*
+[PNG banner fallback](assets/readme-banner.png)
 
 # MCP
 
-**A modeled Model Context Protocol server core in LexLean.** The source includes formalized protocol types; passing the independent MCP conformance suite is not established here.
+**A modeled Model Context Protocol (MCP) server core in LexLean.** MCP lets clients discover and use tools, resources and prompts through a common protocol. This repository makes the server-side rules inspectable as formal source, with a separate executable conformance oracle. It is a protocol core, not a general-purpose hosted MCP service.
 
-[Current status](#status) · [Protocol conformance](CONFORMANCE.md) · [Protocol core](#repository) · [Transport](TRANSPORT.md) · [Verification](VERIFICATION.md) · [License](LICENSE-MIT)
+[Start here](#start-here) · [Current status](#status) · [Protocol conformance](CONFORMANCE.md) · [Protocol core](#repository) · [Transport](TRANSPORT.md) · [Verification](VERIFICATION.md) · [License](LICENSE-MIT)
 
-[![Conformance: not established](https://img.shields.io/badge/conformance-not%20established-718096)](CONFORMANCE.md) [![License: MIT OR Apache-2.0](https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-718096)](LICENSE-MIT)
+[![Conformance evidence](https://img.shields.io/badge/conformance-bounded%20evidence-718096)](CONFORMANCE-RUN.md) [![License: MIT OR Apache-2.0](https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-718096)](LICENSE-MIT)
 
-The [Model Context Protocol](https://modelcontextprotocol.io) revision
+The source targets [Model Context Protocol](https://modelcontextprotocol.io) revision
 `2026-07-28`, implemented as a server protocol core in
 [LexLean](https://github.com/UOR-Foundation/LexLean).
 
@@ -21,13 +21,20 @@ same core artifact, by digest, is linked unchanged by
 [UOR-Foundation/lexlean-mcp](https://github.com/UOR-Foundation/lexlean-mcp)
 and by any other LexLean-authored MCP server.
 
+## Start here
+
+For a source-level evaluation, no installation is necessary:
+
+1. Open [TOOLS.md](TOOLS.md) to identify the modeled tool-discovery and invocation boundary.
+2. Read [CONFORMANCE-RUN.md](CONFORMANCE-RUN.md#what-passes-today) and locate the `tools-list` and `tools-call-simple-text` rows. The historical run records both as passing. Check the adjacent scope and skipped-scenario explanations before drawing a broader conclusion.
+3. For executable qualification of a checkout, use the immutable SDK selected by [prismpm.lock](prismpm.lock) and the acceptance instructions in [VERIFICATION.md](VERIFICATION.md) and [CI.md](CI.md). `just vv` reports `vv: the acceptance gate passed` on success; the independent server suite and schema oracle run separately. A successful SDK gate alone is not an MCP conformance result.
+
 ## Status
 
 The protocol core is modeled in LexLean language 1.2 under `src/` (project
 `lexlean.toml`, module prefix `UorMcp`, locked by `lexlean.lock`). It
 type-checks, builds and verifies under Lean 4.32.1 with an exact axiom policy
-on every declaration and no `sorry`. Nothing in it is yet checked against
-MCP's own oracles, so this repository makes no conformance claim.
+on every declaration and no `sorry`. The historical [oracle run 40534826655](https://github.com/UOR-Foundation/MCP/actions/runs/40534826655), at `fbafa98c`, passed 37 of 37 required scenarios and 12 of 13 not-scored scenarios; one not-scored scenario was skipped by the suite. [CONFORMANCE-RUN.md](CONFORMANCE-RUN.md) binds that result to the tested core and pinned suite, and records the limits. These are bounded historical results, not an assertion that every current revision, feature or deployment conforms. No GitHub release is published at the inspected revision.
 
 | Module | Source of |
 | --- | --- |
