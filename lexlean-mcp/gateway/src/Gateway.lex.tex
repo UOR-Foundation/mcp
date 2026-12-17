@@ -1,0 +1,104 @@
+\begin{lexlean}{Gateway}
+\useglossary{lexlean.std.bool@1.2.0}
+\useglossary{lexlean.std.nat@1.2.0}
+\useglossary{lexleanmcp.titles@1.0.0}
+\importmodule{Admission}
+\importmodule{Capabilities}
+\importmodule{Common}
+\importmodule{Extension}
+\importmodule{GatewayTools}
+\importmodule{Json}
+\importmodule{Methods}
+\importmodule{Refusal}
+\importmodule{TaskServe}
+\importmodule{StepServe}
+\importmodule{TaskTools}
+\importmodule{Tools}
+\importmodule{Vocabulary}
+\title{LexLean MCP gateway}
+\begin{semanticmodule}
+definition{
+  name: gatewayServerInfo,
+  parameters: [],
+  result: Common::Implementation,
+  body: (record Common::Implementation {name := "lexlean", title := (ctor Option.none [String]), version := "0.1.0", description := (ctor Option.none [String]), websiteUrl := (ctor Option.none [String]), icons := (ctor Option.none [(List Common::Icon)])}),
+  executable: true
+}
+
+definition{
+  name: gatewayCapabilities,
+  parameters: [],
+  result: Capabilities::ServerCapabilities,
+  body: (record Capabilities::ServerCapabilities {experimental := (ctor Option.none [Json::JsonObject]), logging := (ctor Option.none [Json::JsonObject]), completions := (ctor Option.some [Json::JsonObject] (record Json::JsonObject {members := (nil (String * Json::Json))})), prompts := (ctor Option.none [Capabilities::ListChangedCapability]), resources := (ctor Option.some [Capabilities::ResourcesCapability] (record Capabilities::ResourcesCapability {subscribe := (ctor Option.none [Bool]), listChanged := (ctor Option.none [Bool])})), tools := (ctor Option.some [Capabilities::ListChangedCapability] (record Capabilities::ListChangedCapability {listChanged := (ctor Option.none [Bool])})), extensions := (ctor Option.some [Json::JsonObject] (record Json::JsonObject {members := (cons ((Capabilities::tasksExtensionId), (ctor Json::Json.object (nil (String * Json::Json)))) (nil (String * Json::Json)))}))}),
+  executable: true
+}
+
+definition{
+  name: gatewayCache,
+  parameters: [],
+  result: Common::CacheHint,
+  body: (record Common::CacheHint {ttlMs := 0, cacheScope := (ctor Common::CacheScope.private)}),
+  executable: true
+}
+
+definition{
+  name: resourceCache,
+  parameters: [],
+  result: Common::CacheHint,
+  body: (record Common::CacheHint {ttlMs := 60000, cacheScope := (ctor Common::CacheScope.public)}),
+  executable: true
+}
+
+definition{name: callLimit, parameters: [], result: Nat, body: 100, executable: true}
+
+definition{
+  name: gatewayInfo,
+  parameters: [],
+  result: Extension::ProviderInfo,
+  body: (record Extension::ProviderInfo {serverInfo := (gatewayServerInfo), instructions := (ctor Option.none [String]), capabilities := (gatewayCapabilities), discoverCache := (gatewayCache), paramRules := (Admission::rulesOf (GatewayTools::gatewayTools)), toolCallLimit := (callLimit), requestStateKey := 0x, taskStoreTag := 14}),
+  axioms: [Quot.sound, propext],
+  executable: true
+}
+
+definition{
+  name: toolsOnly,
+  parameters: [],
+  result: (Result Methods::ResultBody Refusal::ProviderRefusal),
+  body: (ctor Result.error [Methods::ResultBody, Refusal::ProviderRefusal] (ctor Refusal::ProviderRefusal.internal "the gateway offers tools, resources and completion only")),
+  executable: true
+}
+
+definition{
+  name: answerWith,
+  parameters: [asked : StepServe::Asked],
+  result: (Result Methods::ResultBody Refusal::ProviderRefusal),
+  body: (match (Tools::admissionRefusal (GatewayTools::gatewayTools))
+    | Option.some refusal => (ctor Result.error [Methods::ResultBody, Refusal::ProviderRefusal] refusal)
+    | Option.none => (match (project asked request)
+      | Methods::ClientRequest.toolsList params => (Tools::answerList (gatewayCache) (GatewayTools::gatewayTools) params)
+      | Methods::ClientRequest.toolsCall params => (TaskTools::verifyAnswer asked params (Tools::answerCall (GatewayTools::gatewayTools) (fun [asked] (call : Methods::CallToolParams) => (Vocabulary::behave (TaskTools::withoutStore (project asked completed)) call)) params))
+      | Methods::ClientRequest.serverDiscover params => (toolsOnly)
+      | Methods::ClientRequest.resourcesList params => (Vocabulary::listResources (project asked completed) (resourceCache) params)
+      | Methods::ClientRequest.resourcesRead params => (Vocabulary::readResource (project asked completed) (resourceCache) params)
+      | Methods::ClientRequest.resourcesTemplatesList params => (Vocabulary::listTemplates (resourceCache) params)
+      | Methods::ClientRequest.promptsList params => (toolsOnly)
+      | Methods::ClientRequest.promptsGet params => (toolsOnly)
+      | Methods::ClientRequest.completionComplete params => (Vocabulary::complete (project asked completed) params)
+      | Methods::ClientRequest.tasksGet params => (TaskTools::getTask asked params)
+      | Methods::ClientRequest.tasksUpdate params => (TaskServe::serveUpdate (project asked host) params)
+      | Methods::ClientRequest.tasksCancel params => (TaskTools::cancelTask asked params))),
+  axioms: [Classical.choice, Quot.sound, propext],
+  executable: true
+}
+
+definition{
+  name: gatewayRun,
+  parameters: [input : Bytes],
+  result: (List Nat),
+  body: (StepServe::serveStep (gatewayInfo) (ref answerWith) input),
+  axioms: [Classical.choice, Quot.sound, propext],
+  executable: true,
+  production: {effects: [allocation, overflow], targets: [rust-std]}
+}
+\end{semanticmodule}
+\end{lexlean}

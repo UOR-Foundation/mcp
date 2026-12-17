@@ -1,0 +1,15 @@
+# The PrismPM revision `prismpm build` and `prismpm verify` of the gateway are made by
+# in .github/workflows/lexlean.yml, and the only place it is written (AGENTS.md R1), like
+# .github/lexlean.rev. The workflow builds `prismpm` at this commit with `vendor/lexlean`
+# replaced by the LexLean of .github/lexlean.rev, so one pin drives both tools, as in
+# UOR-Foundation/MCP#37 (.github/lexlean-ci/lib.sh, `install_prismpm`).
+#
+# Development imports upstream commits; a release pins only upstream releases. This pin
+# moves to the PrismPM SDK release that contains PrismPM#216 before lexlean-mcp v0.1.0.
+#
+# Currently: UOR-Foundation/PrismPM main at d650d940 (version 0.4.0), which holds #342 and
+# the per-request methods of the generated host (PrismPM#429, merged as #572) that the
+# gateway's telemetry implements (#16). It requires LexLean 0.4.0, which the LexLean that MCP
+# pins (release/v0.4 at 5dccf9e5b, version 0.4.0) satisfies, so the backport this pin used to
+# name is no longer needed.
+rev = d650d940b980e4689761994245c1361be1a4a185
