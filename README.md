@@ -103,3 +103,12 @@ This repository follows the technology-neutral [Foundation governance baseline](
   the SDK, and how to read its failures.
 
 Licensed under [MIT](LICENSE-MIT) or [Apache-2.0](LICENSE-APACHE).
+
+## Repositories folded in
+
+These repositories now live in folders here, with their history, as part of the organization consolidation in
+[UOR-Foundation/RHA-temp#3](https://github.com/UOR-Foundation/RHA-temp/issues/3).
+
+| Folder | Came from | Source commit | Notes |
+| --- | --- | --- | --- |
+| [`lexlean-mcp/`](lexlean-mcp/) | [UOR-Foundation/lexlean-mcp](https://github.com/UOR-Foundation/lexlean-mcp) | `3c692552e3ce` | App folded in from its own repository. Its own CI and site are not ported yet. |
