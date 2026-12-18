@@ -1,0 +1,636 @@
+# Project gates that run without the PrismPM SDK. The template's bootstrap
+# workflow stays the authority and is unchanged; this one gives every pull request
+# the LexLean and cargo evidence that `just vv` will later include, ahead of the
+# SDK binding. Each step reports a failure as an annotation holding the last
+# lines of its output (.github/lexlean-ci/lib.sh, `gate`).
+#
+# Two tiers, as in PrismPM's PR Fast Checks and vv.yml. A pull request runs every
+# gate but the two that repeat a whole verification: 7q `prismpm verify` (about
+# 60 min, a second build and verification of what 7f already verified) and VP-08,
+# the examples beside the CLI (about 70 min). A push to main runs everything, and
+# workflow_dispatch runs everything on any branch, so a pull request that needs
+# the full set before merge can have it.
+name: lexlean
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# A newer push to a pull request cancels its older run. Every other run has a
+# group of its own, so a main run is never cancelled by the next merge, and every
+# merged commit keeps its full verdict.
+concurrency:
+  group: ${{ github.event_name == 'pull_request' && format('lexlean-pr-{0}', github.event.pull_request.number) || format('lexlean-run-{0}', github.run_id) }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  # elan, installed from its release archive after its SHA-256 is checked.
+  ELAN_VERSION: v4.2.4
+  ELAN_SHA256: 42b94d4244e8353142c456ec0e4ca6528fd898a6c604d4059f494e706e431f63
+  # cargo-deny, the same way (the x86_64 musl archive).
+  CARGO_DENY_VERSION: 0.20.2
+  CARGO_DENY_SHA256: 9f12ed4c49936e09b48bf862b595cde2fe64fcbd9d74dfacac6131ca824c8d5f
+  CARGO_TERM_COLOR: never
+  CARGO_INCREMENTAL: "0"
+  CARGO_PROFILE_DEV_DEBUG: "0"
+
+jobs:
+  prepare:
+    name: prepare / compiler and toolchains
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    outputs:
+      matrix: ${{ steps.matrix.outputs.matrix }}
+    steps:
+      - name: Check out the exact event revision
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: The gate helper fails a step on any failed command
+        run: .github/lexlean-ci/test-gate.sh
+      - name: Read the pinned LexLean revision
+        id: pin
+        run: |
+          . .github/lexlean-ci/lib.sh
+          gate "read the LexLean pin" output_pin
+      - name: Restore lexlean built at the pinned revision
+        id: lexlean-cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.lexlean-bin
+          key: lexlean-${{ runner.os }}-${{ runner.arch }}-${{ steps.pin.outputs.rev }}
+      - name: Install the pinned Rust toolchain
+        if: steps.lexlean-cache.outputs.cache-hit != 'true'
+        run: |
+          . .github/lexlean-ci/lib.sh
+          gate "install Rust" install_rust
+      - name: Install lexlean at the pinned revision
+        run: |
+          . .github/lexlean-ci/lib.sh
+          gate "install lexlean" install_lexlean
+      - name: Save lexlean built at the pinned revision
+        if: steps.lexlean-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.lexlean-bin
+          key: lexlean-${{ runner.os }}-${{ runner.arch }}-${{ steps.pin.outputs.rev }}
+      - name: The compiler is the one lexlean.lock was made with
+        run: |
+          . .github/lexlean-ci/lib.sh
+          gate "compiler semantics against lexlean.lock" compiler_semantics_agrees
+      - name: Restore the Lean toolchain
+        id: lean-cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.elan/toolchains
+          key: lean-${{ runner.os }}-${{ runner.arch }}-${{ env.ELAN_VERSION }}-${{ hashFiles('lean-toolchain') }}
+      - name: Install elan
+        run: |
+          . .github/lexlean-ci/lib.sh
+          gate "install elan" install_elan
+      - name: Install the Lean toolchain
+        run: |
+          . .github/lexlean-ci/lib.sh
+          gate "install Lean" install_lean
+      - name: Save the Lean toolchain
+        if: steps.lean-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.elan/toolchains
+          key: lean-${{ runner.os }}-${{ runner.arch }}-${{ env.ELAN_VERSION }}-${{ hashFiles('lean-toolchain') }}
+      - name: List the gates that need lexlean
+        id: matrix
+        run: |
+          . .github/lexlean-ci/lib.sh
+          gate "list the production requests" output_matrix
+
+  lexlean:
+    name: lexlean / ${{ matrix.label }}
+    needs: prepare
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.prepare.outputs.matrix) }}
+    steps:
+      - name: Check out the exact event revision
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Read the pinned LexLean revision
+        id: pin
+        run: |
+          . .github/lexlean-ci/lib.sh
+          gate "read the LexLean pin" output_pin
+      - name: Restore lexlean built at the pinned revision
+        id: lexlean-cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.lexlean-bin
+          key: lexlean-${{ runner.os }}-${{ runner.arch }}-${{ steps.pin.outputs.rev }}
+      - name: Install the pinned Rust toolchain
+        if: steps.lexlean-cache.outputs.cache-hit != 'true'
+        run: |
+          . .github/lexlean-ci/lib.sh
+          gate "install Rust" install_rust
+      - name: Install lexlean at the pinned revision
+        run: |
+          . .github/lexlean-ci/lib.sh
+          gate "install lexlean" install_lexlean
+      - name: Restore the Lean toolchain
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.elan/toolchains
+          key: lean-${{ runner.os }}-${{ runner.arch }}-${{ env.ELAN_VERSION }}-${{ hashFiles('lean-toolchain') }}
+      - name: Install elan
+        run: |
+          . .github/lexlean-ci/lib.sh
+          gate "install elan" install_elan
+      - name: Install the Lean toolchain
+        run: |
+          . .github/lexlean-ci/lib.sh
+          gate "install Lean" install_lean
+      - name: 4a. lexlean fmt, every module but PrismPM's copies
+        if: matrix.kind == 'verify'
+        run: |
+          . .github/lexlean-ci/lib.sh
+          gate "root modules are canonical" root_fmt_check
+      - name: 4b. lexlean lock --check
+        if: matrix.kind == 'verify'
+        run: |
+          . .github/lexlean-ci/lib.sh
+          gate "lexlean lock --check" lexlean --color never lock --check
+      - name: 4c. lexlean check
+        if: matrix.kind == 'verify'
+        run: |
+          . .github/lexlean-ci/lib.sh
+          gate "lexlean check" lexlean --color never check
+      - name: 4d. lexlean verify
+        if: matrix.kind == 'verify'
+        run: |
+          . .github/lexlean-ci/lib.sh
+          gate "lexlean verify" lexlean --color never verify
+      - name: 5. the committed packages are the export of their sources
+        if: matrix.kind == 'export'
+        env:
+          REQUEST: ${{ matrix.request }}
+        run: |
+          . .github/lexlean-ci/lib.sh
+          gate "export of $REQUEST" export_matches "$REQUEST"
+
+  scope:
+    name: scope / does the change reach the gateway
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      gateway: ${{ steps.scope.outputs.gateway }}
+      verify_fixtures: ${{ steps.scope.outputs.verify_fixtures }}
+    steps:
+      - name: Check out the exact event revision
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: The files the gateway job reads
+        id: scope
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          . .github/lexlean-ci/lib.sh
+          gate "gateway scope" output_gateway_scope
+
+  # The one `prismpm build` of a run. A job reads another's artifact only after that job has ended,
+  # so the build is a job of its own, and the two jobs that read it run side by side after it.
+  # `gateway` and `verify-fixtures` keep their own scope; each needs this job to have succeeded, so
+  # neither runs on packages that were not built.
+  gateway-build:
+    name: gateway / prismpm build
+    needs: scope
+    if: needs.scope.outputs.gateway == 'true' || needs.scope.outputs.verify_fixtures == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - name: Check out the exact event revision
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: The MCP sources at the pin
+        run: |
+          . .github/lexlean-ci/lib.sh
+          gate "gateway/lay-out-mcp.sh" gateway/lay-out-mcp.sh
+      - name: The PrismPM lexicon at the pin
+        run: |
+          . .github/lexlean-ci/lib.sh
+          gate "gateway/lay-out-sdk.sh" gateway/lay-out-sdk.sh
+      - name: The gateway is compiled by the LexLean commit MCP names at the pin
+        run: echo "LEXLEAN_REV_FILE=gateway/mcp/lexlean.rev" >>"$GITHUB_ENV"
+      - name: Read the pinned LexLean revision
+        id: pin
+        run: |
+          . .github/lexlean-ci/lib.sh
+          gate "read the LexLean pin" output_pin
+      - name: Read the pinned PrismPM revision
+        id: sdk
+        run: |
+          . .github/lexlean-ci/lib.sh
+          gate "read the PrismPM pin" output_prismpm_pin
+      - name: Install the pinned Rust toolchain
+        run: |
+          . .github/lexlean-ci/lib.sh
+          gate "install Rust" install_rust
+      - name: Restore lexlean built at the pinned revision
+        id: lexlean-cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.lexlean-bin
+          key: lexlean-${{ runner.os }}-${{ runner.arch }}-${{ steps.pin.outputs.rev }}
+      - name: Install lexlean at the pinned revision
+        run: |
+          . .github/lexlean-ci/lib.sh
+          gate "install lexlean" install_lexlean
+      # MCP's pin is not the root pin, so `prepare` never saves this one.
+      - name: Save lexlean built at the pinned revision
+        if: steps.lexlean-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.lexlean-bin
+          key: lexlean-${{ runner.os }}-${{ runner.arch }}-${{ steps.pin.outputs.rev }}
+      - name: Restore prismpm built at the pinned revisions
+        id: prismpm-cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.prismpm-bin
+          key: prismpm-${{ runner.os }}-${{ runner.arch }}-${{ steps.sdk.outputs.rev }}-${{ steps.sdk.outputs.lexlean }}
+      - name: Install prismpm at the pinned revisions
+        run: |
+          . .github/lexlean-ci/lib.sh
+          gate "install prismpm" install_prismpm
+      - name: Save prismpm built at the pinned revisions
+        if: steps.prismpm-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.prismpm-bin
+          key: prismpm-${{ runner.os }}-${{ runner.arch }}-${{ steps.sdk.outputs.rev }}-${{ steps.sdk.outputs.lexlean }}
+      - name: Restore the Lean toolchain
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.elan/toolchains
+          key: lean-${{ runner.os }}-${{ runner.arch }}-${{ env.ELAN_VERSION }}-${{ hashFiles('lean-toolchain') }}
+      - name: Install elan
+        run: |
+          . .github/lexlean-ci/lib.sh
+          gate "install elan" install_elan
+      - name: Install the Lean toolchain
+        run: |
+          . .github/lexlean-ci/lib.sh
+          gate "install Lean" install_lean
+      - name: 7a. AC-03 (a) the laid-out modules and the compiler are the pin's
+        run: |
+          . .github/lexlean-ci/lib.sh
+          gate "gateway/mcp-identities.sh" gateway/mcp-identities.sh
+      - name: 7c. the laid-out lexicon and the copies of the PrismPM standard library
+        run: |
+          . .github/lexlean-ci/lib.sh
+          gate "the SDK copies agree" sdk_copies_agree
+      - name: 7d. lexlean fmt --check, lock --check, check
+        run: |
+          . .github/lexlean-ci/lib.sh
+          # `gate` leaves errexit off, so the gates of a step are chained.
+          gate "gateway modules are canonical" gateway_fmt_check &&
+            gate "gateway lexlean lock --check" gateway_lexlean lock --check &&
+            gate "gateway lexlean check" gateway_lexlean check
+      - name: 7f. prismpm build, which verifies the gateway, then the core is the committed export
+        run: |
+          . .github/lexlean-ci/lib.sh
+          gate "prismpm build" gateway_build
+      - name: Pack the generated packages
+        run: |
+          . .github/lexlean-ci/lib.sh
+          gate "pack the generated packages" gateway_build_pack
+      - name: Keep the generated packages for the jobs that link them
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: gateway-build
+          path: ${{ runner.temp }}/gateway-build
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 1
+      - name: Keep the telemetry of the verifications
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: gateway-verify-telemetry-build
+          path: ${{ runner.temp }}/gateway-verify-telemetry
+          if-no-files-found: warn
+          overwrite: true
+          retention-days: 7
+
+  verify-fixtures:
+    name: gateway / verify fixtures
+    needs: [scope, gateway-build]
+    if: needs.scope.outputs.verify_fixtures == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 240
+    steps:
+      - name: Check out the exact event revision
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: The MCP sources at the pin
+        run: |
+          . .github/lexlean-ci/lib.sh
+          gate "gateway/lay-out-mcp.sh" gateway/lay-out-mcp.sh
+      - name: The gateway is compiled by the LexLean commit MCP names at the pin
+        run: echo "LEXLEAN_REV_FILE=gateway/mcp/lexlean.rev" >>"$GITHUB_ENV"
+      - name: Read the pinned LexLean revision
+        id: pin
+        run: |
+          . .github/lexlean-ci/lib.sh
+          gate "read the LexLean pin" output_pin
+      - name: Install the pinned Rust toolchain
+        run: |
+          . .github/lexlean-ci/lib.sh
+          gate "install Rust" install_rust
+      - name: Restore lexlean built at the pinned revision
+        id: lexlean-cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.lexlean-bin
+          key: lexlean-${{ runner.os }}-${{ runner.arch }}-${{ steps.pin.outputs.rev }}
+      - name: Install lexlean at the pinned revision
+        run: |
+          . .github/lexlean-ci/lib.sh
+          gate "install lexlean" install_lexlean
+      - name: Restore the Lean toolchain
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.elan/toolchains
+          key: lean-${{ runner.os }}-${{ runner.arch }}-${{ env.ELAN_VERSION }}-${{ hashFiles('lean-toolchain') }}
+      - name: Install elan
+        run: |
+          . .github/lexlean-ci/lib.sh
+          gate "install elan" install_elan
+      - name: Install the Lean toolchain
+        run: |
+          . .github/lexlean-ci/lib.sh
+          gate "install Lean" install_lean
+      - name: The registry from the pins
+        run: |
+          . .github/lexlean-ci/lib.sh
+          gate "gateway/registry.sh" gateway/registry.sh
+      # The tests link the host packages that prismpm build generates, which are not committed.
+      # The artifact of this run: no other run's is reachable without a run id.
+      - name: The generated packages of this run's build
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: gateway-build
+          path: ${{ runner.temp }}/gateway-build
+      - name: They are the packages of this revision, and the core is the committed export
+        run: |
+          . .github/lexlean-ci/lib.sh
+          gate "unpack the generated packages" gateway_build_unpack
+      - name: The verifier program
+        run: |
+          . .github/lexlean-ci/lib.sh
+          gate "cargo build -p gateway-binding" gateway_cargo build -p gateway-binding --locked --offline
+      - name: VP-07. the verify fixtures give the command result of the CLI (AC-07)
+        run: |
+          . .github/lexlean-ci/lib.sh
+          gate "gateway/lay-out-lexlean.sh" gateway/lay-out-lexlean.sh "$RUNNER_TEMP/lexlean-at-the-pin" &&
+            export LEXLEAN_SOURCES="$RUNNER_TEMP/lexlean-at-the-pin" &&
+            gate "the verify fixtures" gateway_verify_fixtures
+      # Full tier only: a push to main or workflow_dispatch (see the header).
+      - name: VP-08. every example but the Atlas verifies beside the CLI (AC-05, Q1)
+        if: github.event_name != 'pull_request'
+        run: |
+          . .github/lexlean-ci/lib.sh
+          export LEXLEAN_SOURCES="$RUNNER_TEMP/lexlean-at-the-pin" &&
+            gate "the verification of the examples" gateway_verify_examples
+
+  images:
+    name: gateway / images
+    needs: [scope, gateway-build]
+    if: needs.scope.outputs.gateway == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - name: Check out the exact event revision
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: The MCP sources at the pin
+        run: |
+          . .github/lexlean-ci/lib.sh
+          gate "gateway/lay-out-mcp.sh" gateway/lay-out-mcp.sh
+      - name: The gateway is compiled by the LexLean commit MCP names at the pin
+        run: echo "LEXLEAN_REV_FILE=gateway/mcp/lexlean.rev" >>"$GITHUB_ENV"
+      - name: Install the pinned Rust toolchain
+        run: |
+          . .github/lexlean-ci/lib.sh
+          gate "install Rust" install_rust
+      - name: The registry from the pins
+        run: |
+          . .github/lexlean-ci/lib.sh
+          gate "gateway/registry.sh" gateway/registry.sh
+      # The artifact of this run: no other run's is reachable without a run id.
+      - name: The generated packages of this run's build
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: gateway-build
+          path: ${{ runner.temp }}/gateway-build
+      - name: They are the packages of this revision, and the core is the committed export
+        run: |
+          . .github/lexlean-ci/lib.sh
+          gate "unpack the generated packages" gateway_build_unpack
+      - name: The programs the images hold
+        run: |
+          . .github/lexlean-ci/lib.sh
+          gate "the programs of the images" images_programs
+      - name: IM-01, IM-02. the images
+        run: |
+          . .github/lexlean-ci/lib.sh
+          gate "the images" images_build
+      - name: IM-03 to IM-05. the services run apart, from their images
+        run: |
+          . .github/lexlean-ci/lib.sh
+          gate "the run of the images" images_run
+
+  gateway:
+    name: gateway / prismpm build and verify
+    needs: [scope, gateway-build]
+    if: needs.scope.outputs.gateway == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 300
+    steps:
+      - name: Check out the exact event revision
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: The MCP sources at the pin
+        run: |
+          . .github/lexlean-ci/lib.sh
+          gate "gateway/lay-out-mcp.sh" gateway/lay-out-mcp.sh
+      - name: The PrismPM lexicon at the pin
+        run: |
+          . .github/lexlean-ci/lib.sh
+          gate "gateway/lay-out-sdk.sh" gateway/lay-out-sdk.sh
+      - name: The gateway is compiled by the LexLean commit MCP names at the pin
+        run: echo "LEXLEAN_REV_FILE=gateway/mcp/lexlean.rev" >>"$GITHUB_ENV"
+      - name: Read the pinned LexLean revision
+        id: pin
+        run: |
+          . .github/lexlean-ci/lib.sh
+          gate "read the LexLean pin" output_pin
+      - name: Read the pinned PrismPM revision
+        id: sdk
+        run: |
+          . .github/lexlean-ci/lib.sh
+          gate "read the PrismPM pin" output_prismpm_pin
+      - name: Install the pinned Rust toolchain
+        run: |
+          . .github/lexlean-ci/lib.sh
+          gate "install Rust" install_rust
+      - name: Restore lexlean built at the pinned revision
+        id: lexlean-cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.lexlean-bin
+          key: lexlean-${{ runner.os }}-${{ runner.arch }}-${{ steps.pin.outputs.rev }}
+      - name: Install lexlean at the pinned revision
+        run: |
+          . .github/lexlean-ci/lib.sh
+          gate "install lexlean" install_lexlean
+      - name: Restore prismpm built at the pinned revisions
+        id: prismpm-cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.prismpm-bin
+          key: prismpm-${{ runner.os }}-${{ runner.arch }}-${{ steps.sdk.outputs.rev }}-${{ steps.sdk.outputs.lexlean }}
+      - name: Install prismpm at the pinned revisions
+        run: |
+          . .github/lexlean-ci/lib.sh
+          gate "install prismpm" install_prismpm
+      - name: Restore the Lean toolchain
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.elan/toolchains
+          key: lean-${{ runner.os }}-${{ runner.arch }}-${{ env.ELAN_VERSION }}-${{ hashFiles('lean-toolchain') }}
+      - name: Install elan
+        run: |
+          . .github/lexlean-ci/lib.sh
+          gate "install elan" install_elan
+      - name: Install the Lean toolchain
+        run: |
+          . .github/lexlean-ci/lib.sh
+          gate "install Lean" install_lean
+      - name: 7e. the registry from the pins
+        run: |
+          . .github/lexlean-ci/lib.sh
+          gate "gateway/registry.sh" gateway/registry.sh
+      # The artifact of this run: no other run's is reachable without a run id.
+      - name: The generated packages of this run's build
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: gateway-build
+          path: ${{ runner.temp }}/gateway-build
+      - name: They are the packages of this revision, and the core is the committed export
+        run: |
+          . .github/lexlean-ci/lib.sh
+          gate "unpack the generated packages" gateway_build_unpack
+      - name: 7g. the binding compiles, is formatted and passes clippy
+        run: |
+          . .github/lexlean-ci/lib.sh
+          gate "gateway cargo fmt" gateway_cargo fmt -p gateway-binding -p gateway-engine-host -p gateway-ready -p gateway-signer -p gateway-verifier-host -p gateway-vectors -p gateway-tool-tests -- --check &&
+            gate "gateway cargo clippy" gateway_cargo clippy -p gateway-binding -p gateway-engine-host -p gateway-ready -p gateway-signer -p gateway-verifier-host -p gateway-vectors -p gateway-tool-tests --all-targets --no-deps --locked --offline -- -D warnings
+      - name: 7h. the binding tests
+        run: |
+          . .github/lexlean-ci/lib.sh
+          gate "gateway-binding tests" gateway_cargo test -p gateway-binding --locked --offline &&
+            gate "gateway-signer tests" gateway_cargo test -p gateway-signer --locked --offline &&
+            gate "gateway-engine-host tests" gateway_cargo test -p gateway-engine-host --locked --offline &&
+            gate "gateway-verifier-host tests" gateway_cargo test -p gateway-verifier-host --locked --offline &&
+            gate "gateway-ready tests" gateway_cargo test -p gateway-ready --locked --offline &&
+            gate "gateway-binding ignored tests" gateway_ignored_tests gateway-binding 2 &&
+            gate "gateway-tool-tests" gateway_cargo test -p gateway-tool-tests --locked --offline
+      - name: 7h2. each tool equals the lexlean CLI of the same commit (AC-07)
+        run: |
+          . .github/lexlean-ci/lib.sh
+          # The tests that run the tool and the CLI side by side read the fixture projects of
+          # LexLean at the pin (about 20 MB, not vendored); `lexlean` on PATH is the binary
+          # install_prismpm built at that pin.
+          gate "gateway/lay-out-lexlean.sh" gateway/lay-out-lexlean.sh "$RUNNER_TEMP/lexlean-at-the-pin" &&
+            export LEXLEAN_SOURCES="$RUNNER_TEMP/lexlean-at-the-pin" &&
+            gate "gateway/explain/generate.py check" python3 -I gateway/explain/generate.py check &&
+            gate "gateway-tool-tests ignored tests" gateway_ignored_tests gateway-tool-tests 12 the_verify_fixtures_give_the_result_of_the_cli_vp_07 every_example_verifies_beside_the_cli_vp_08
+      - name: 7i. the generated host source names no tool or method (Q6)
+        run: |
+          . .github/lexlean-ci/lib.sh
+          gate "repo-model gateway, ignored" cargo test -p repo-model --test gateway --locked -- --ignored
+      - name: 7j. the declaration is the rendering of the vectors
+        run: |
+          . .github/lexlean-ci/lib.sh
+          gate "gateway/vectors/generate.py check" python3 -I gateway/vectors/generate.py check
+      - name: 7k. gateway-host, the served program, is built in the gateway workspace
+        run: |
+          . .github/lexlean-ci/lib.sh
+          gate "cargo build --release -p gateway-host" gateway_conformance_build
+      - name: 7l. node, MCP at the pin and the pinned conformance suite (AC-03 b)
+        run: |
+          . .github/lexlean-ci/lib.sh
+          gate "node version" check_node &&
+            gate "install MCP's conformance suite" gateway_conformance_install
+      - name: 7m. the tests that need node and the suite, run with --ignored and a count check
+        run: |
+          . .github/lexlean-ci/lib.sh
+          gate "gateway conformance tests (cargo test -- --ignored)" gateway_conformance_ignored
+      - name: 7n. MCP's server suite over the served gateway; the failing scenarios are gateway/waiting.json
+        id: suite
+        run: |
+          . .github/lexlean-ci/lib.sh
+          gate "server suite" gateway_conformance_suite
+      - name: 7o. MCP's schema oracle over the recorded transcript
+        if: always() && steps.suite.outcome != 'skipped'
+        run: |
+          . .github/lexlean-ci/lib.sh
+          gate "schema oracle" gateway_conformance_schema
+      - name: 7p. the per-scenario table
+        if: always() && steps.suite.outcome != 'skipped'
+        run: |
+          . .github/lexlean-ci/lib.sh
+          gate "scenario table" gateway_conformance_summary
+      # Full tier only: a push to main or workflow_dispatch (see the header). 7f has already
+      # verified the gateway in this run; 7q builds and verifies it again in the SDK image.
+      - name: Free disk for the SDK image
+        if: github.event_name != 'pull_request'
+        run: |
+          . .github/lexlean-ci/lib.sh
+          gate "free runner disk" free_runner_disk
+      - name: 7q. prismpm verify, in the locked SDK image
+        if: github.event_name != 'pull_request'
+        run: |
+          . .github/lexlean-ci/lib.sh
+          gate "prismpm verify in the locked SDK image" gateway_verify
+      - name: Keep the telemetry of the verifications
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: gateway-verify-telemetry-verify
+          path: ${{ runner.temp }}/gateway-verify-telemetry
+          if-no-files-found: warn
+          overwrite: true
+          retention-days: 7
