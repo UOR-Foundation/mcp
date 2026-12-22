@@ -18,7 +18,7 @@ Conformance to MCP is established only by MCP's own oracles: the
 `2026-07-28` schema and the `modelcontextprotocol/conformance` suite, run
 against a conformance build of this core with the suite's fixture tools. The
 same core artifact, by digest, is linked unchanged by
-[UOR-Foundation/lexlean-mcp](https://github.com/UOR-Foundation/lexlean-mcp)
+[the LexLean MCP server](lexlean-mcp/)
 and by any other LexLean-authored MCP server.
 
 ## Start here
@@ -106,9 +106,8 @@ Licensed under [MIT](LICENSE-MIT) or [Apache-2.0](LICENSE-APACHE).
 
 ## Repositories folded in
 
-These repositories now live in folders here, with their history, as part of the organization consolidation in
-[UOR-Foundation/RHA-temp#3](https://github.com/UOR-Foundation/RHA-temp/issues/3).
+Use the local folder for current work. The archive preserves the original repository at the time of migration.
 
-| Folder | Came from | Source commit | Notes |
+| Current folder | Archived source | Source commit | Notes |
 | --- | --- | --- | --- |
-| [`lexlean-mcp/`](lexlean-mcp/) | [UOR-Foundation/lexlean-mcp](https://github.com/UOR-Foundation/lexlean-mcp) | `3c692552e3ce` | App folded in from its own repository. Its own CI and site are not ported yet. |
+| [`lexlean-mcp/`](lexlean-mcp/) | [lexlean-mcp](https://github.com/The-UOR-Foundation-Archive/lexlean-mcp) | `3c692552e3ce` | App folded in from its own repository. Its own CI and site are not ported yet. |
