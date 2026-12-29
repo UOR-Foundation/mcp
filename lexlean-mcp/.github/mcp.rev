@@ -1,0 +1,15 @@
+# The UOR-Foundation/MCP commit whose LexLean sources the gateway is built over, and
+# the only place it is written (AGENTS.md R1). gateway/lay-out-mcp.sh lays out `src` and
+# `language/mcp.core` of exactly this commit under gateway/mcp and gateway/language, and
+# refuses any other. The gateway holds one production root over those modules and its
+# tool layer (issue #7); it links no MCP crate.
+#
+# Development imports upstream commits; a release pins only upstream releases. This pin
+# moves to the MCP release tag before lexlean-mcp v0.1.0.
+#
+# Currently: UOR-Foundation/MCP main at 5b34b26, the merge of PR #49: MCP moves to LexLean
+# release/v0.4 at 5dccf9e5b and to PrismPM main, and makes conformance/ its Prism project
+# root. The gateway reads `src` and `language/mcp.core` only, and `language/mcp.core` is
+# unchanged since c53816e (PR #46), so the gateway's lock changes only in the compiler that
+# MCP now names. The pin moves to the MCP release tag before lexlean-mcp v0.1.0.
+rev = 5b34b2633e2707993221019b81fae2bf9c4103d6

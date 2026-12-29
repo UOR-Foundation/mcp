@@ -1,0 +1,18 @@
+[package]
+name = "repo-conformance"
+description = "The BDD runner and the honesty meta-gate. Dev and CI only; never a dependency of a shipped crate."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish = false
+
+[dependencies]
+repo-model = { workspace = true }
+
+[dev-dependencies]
+negative-fixtures = { path = "../negative-fixtures", version = "0.1.0" }
+quality-map = { path = "../quality-map", version = "0.1.0" }
+
+[lints]
+workspace = true

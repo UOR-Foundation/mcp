@@ -3,7 +3,7 @@
 default: vv
 
 # The whole gate. Each check runs once, the cheapest failure first.
-vv: fmt-check model template-check lint test deny
+vv: fmt-check model product-check lint test deny
     @echo "vv: the acceptance gate passed"
 
 # R1, R4, R5, the bootstrap trust root and dependency ownership: every
@@ -11,11 +11,13 @@ vv: fmt-check model template-check lint test deny
 model:
     cargo run -q --locked -p xtask -- validate
 
-# The SDK's own checks of the canonical contract and both locks. The
-# repository gates they complement already ran in `model`.
-template-check:
-    prismpm template check
+# Independent SDK admission and isolated project regeneration.
+# The repository's native model and bootstrap audit already ran in `model`.
+product-check:
     prismpm lock check
+    bash bootstrap/check-sdk-update-paths.test.sh
+    node --test bootstrap/check-project.test.mjs
+    node bootstrap/check-project.mjs
 
 # Regenerate everything the model owns: CONFORMANCE.md.
 model-write:

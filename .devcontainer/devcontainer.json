@@ -39,5 +39,5 @@
       }
     }
   },
-  "postCreateCommand": "prismpm template check && prismpm lock check && just vv"
+  "postCreateCommand": "just vv"
 }

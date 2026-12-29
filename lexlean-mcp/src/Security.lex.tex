@@ -1,0 +1,839 @@
+\begin{lexlean}{Security}
+\useglossary{lexlean.std.bool@1.2.0}
+\useglossary{lexlean.std.nat@1.2.0}
+\useglossary{lexleanmcp.titles@1.0.0}
+\useglossary{prism.arch@1.0.0}
+\useglossary{prism.sec@1.0.0}
+\importmodule{Foundation.Sec}
+\importmodule{Product}
+\importmodule{Architecture}
+\title{LexLean MCP threat model}
+\begin{semanticmodule}
+inductive{
+  name: MeasureStatus,
+  type_parameters: [],
+  parameters: [],
+  constructors: [
+    {name: Executed, fields: [String]},
+    {name: Pending, fields: [String]},
+    {name: Residual, fields: [String]}
+  ]
+}
+
+structure{
+  name: Named,
+  type_parameters: [],
+  parameters: [],
+  fields: [{name: index, type: Nat}, {name: name, type: String}, {name: text, type: String}]
+}
+
+structure{
+  name: Placement,
+  type_parameters: [],
+  parameters: [],
+  fields: [{name: asset, type: Nat}, {name: component, type: Nat}]
+}
+
+structure{
+  name: Measurement,
+  type_parameters: [],
+  parameters: [],
+  fields: [
+    {name: risk, type: Nat},
+    {name: check, type: String},
+    {name: status, type: MeasureStatus}
+  ]
+}
+
+structure{
+  name: Residual,
+  type_parameters: [],
+  parameters: [],
+  fields: [{name: risk, type: Nat}, {name: rationale, type: String}]
+}
+
+definition{
+  name: asset00VerificationRecords,
+  parameters: [],
+  result: Foundation.Sec::Asset,
+  body: (record Foundation.Sec::Asset {index := 0, componentIndex := 6})
+}
+
+definition{
+  name: asset01SigningKey,
+  parameters: [],
+  result: Foundation.Sec::Asset,
+  body: (record Foundation.Sec::Asset {index := 1, componentIndex := 6})
+}
+
+definition{
+  name: asset02DraftsAndResults,
+  parameters: [],
+  result: Foundation.Sec::Asset,
+  body: (record Foundation.Sec::Asset {index := 2, componentIndex := 8})
+}
+
+definition{
+  name: asset03VerifierHost,
+  parameters: [],
+  result: Foundation.Sec::Asset,
+  body: (record Foundation.Sec::Asset {index := 3, componentIndex := 5})
+}
+
+definition{
+  name: asset04ProfileBundles,
+  parameters: [],
+  result: Foundation.Sec::Asset,
+  body: (record Foundation.Sec::Asset {index := 4, componentIndex := 4})
+}
+
+definition{
+  name: asset05RequestStateKey,
+  parameters: [],
+  result: Foundation.Sec::Asset,
+  body: (record Foundation.Sec::Asset {index := 5, componentIndex := 2})
+}
+
+definition{
+  name: threat00ForgedAttestation,
+  parameters: [],
+  result: Foundation.Sec::Threat,
+  body: (record Foundation.Sec::Threat {index := 0})
+}
+
+definition{
+  name: threat01MisstatingEntry,
+  parameters: [],
+  result: Foundation.Sec::Threat,
+  body: (record Foundation.Sec::Threat {index := 1})
+}
+
+definition{
+  name: threat02WebOriginAccess,
+  parameters: [],
+  result: Foundation.Sec::Threat,
+  body: (record Foundation.Sec::Threat {index := 2})
+}
+
+definition{
+  name: threat03Exhaustion,
+  parameters: [],
+  result: Foundation.Sec::Threat,
+  body: (record Foundation.Sec::Threat {index := 3})
+}
+
+definition{
+  name: threat04PathEscape,
+  parameters: [],
+  result: Foundation.Sec::Threat,
+  body: (record Foundation.Sec::Threat {index := 4})
+}
+
+definition{
+  name: threat05RequestTimeAcquisition,
+  parameters: [],
+  result: Foundation.Sec::Threat,
+  body: (record Foundation.Sec::Threat {index := 5})
+}
+
+definition{
+  name: threat06ContentSteering,
+  parameters: [],
+  result: Foundation.Sec::Threat,
+  body: (record Foundation.Sec::Threat {index := 6})
+}
+
+definition{
+  name: threat07KeyCompromise,
+  parameters: [],
+  result: Foundation.Sec::Threat,
+  body: (record Foundation.Sec::Threat {index := 7})
+}
+
+definition{
+  name: threat08RequestStateForgery,
+  parameters: [],
+  result: Foundation.Sec::Threat,
+  body: (record Foundation.Sec::Threat {index := 8})
+}
+
+definition{
+  name: threat09LocalProcessImpersonation,
+  parameters: [],
+  result: Foundation.Sec::Threat,
+  body: (record Foundation.Sec::Threat {index := 9})
+}
+
+definition{
+  name: risk00ForgedAttestation,
+  parameters: [],
+  result: Foundation.Sec::Risk,
+  body: (record Foundation.Sec::Risk {index := 0, assetIndex := 0, threatIndex := 0, likelihood := (ctor Foundation.Sec::Likelihood.low), impact := (ctor Foundation.Sec::Impact.critical)})
+}
+
+definition{
+  name: risk01MisstatingEntry,
+  parameters: [],
+  result: Foundation.Sec::Risk,
+  body: (record Foundation.Sec::Risk {index := 1, assetIndex := 4, threatIndex := 1, likelihood := (ctor Foundation.Sec::Likelihood.medium), impact := (ctor Foundation.Sec::Impact.critical)})
+}
+
+definition{
+  name: risk02WebOriginAccess,
+  parameters: [],
+  result: Foundation.Sec::Risk,
+  body: (record Foundation.Sec::Risk {index := 2, assetIndex := 2, threatIndex := 2, likelihood := (ctor Foundation.Sec::Likelihood.medium), impact := (ctor Foundation.Sec::Impact.critical)})
+}
+
+definition{
+  name: risk03Exhaustion,
+  parameters: [],
+  result: Foundation.Sec::Risk,
+  body: (record Foundation.Sec::Risk {index := 3, assetIndex := 3, threatIndex := 3, likelihood := (ctor Foundation.Sec::Likelihood.high), impact := (ctor Foundation.Sec::Impact.major)})
+}
+
+definition{
+  name: risk04PathEscape,
+  parameters: [],
+  result: Foundation.Sec::Risk,
+  body: (record Foundation.Sec::Risk {index := 4, assetIndex := 3, threatIndex := 4, likelihood := (ctor Foundation.Sec::Likelihood.medium), impact := (ctor Foundation.Sec::Impact.critical)})
+}
+
+definition{
+  name: risk05RequestTimeAcquisition,
+  parameters: [],
+  result: Foundation.Sec::Risk,
+  body: (record Foundation.Sec::Risk {index := 5, assetIndex := 4, threatIndex := 5, likelihood := (ctor Foundation.Sec::Likelihood.low), impact := (ctor Foundation.Sec::Impact.major)})
+}
+
+definition{
+  name: risk06ContentSteering,
+  parameters: [],
+  result: Foundation.Sec::Risk,
+  body: (record Foundation.Sec::Risk {index := 6, assetIndex := 2, threatIndex := 6, likelihood := (ctor Foundation.Sec::Likelihood.medium), impact := (ctor Foundation.Sec::Impact.major)})
+}
+
+definition{
+  name: risk07KeyCompromise,
+  parameters: [],
+  result: Foundation.Sec::Risk,
+  body: (record Foundation.Sec::Risk {index := 7, assetIndex := 1, threatIndex := 7, likelihood := (ctor Foundation.Sec::Likelihood.low), impact := (ctor Foundation.Sec::Impact.critical)})
+}
+
+definition{
+  name: risk08RequestStateForgery,
+  parameters: [],
+  result: Foundation.Sec::Risk,
+  body: (record Foundation.Sec::Risk {index := 8, assetIndex := 5, threatIndex := 8, likelihood := (ctor Foundation.Sec::Likelihood.low), impact := (ctor Foundation.Sec::Impact.major)})
+}
+
+definition{
+  name: risk09LocalProcessImpersonation,
+  parameters: [],
+  result: Foundation.Sec::Risk,
+  body: (record Foundation.Sec::Risk {index := 9, assetIndex := 2, threatIndex := 9, likelihood := (ctor Foundation.Sec::Likelihood.medium), impact := (ctor Foundation.Sec::Impact.major)})
+}
+
+definition{
+  name: control00SignedRecords,
+  parameters: [],
+  result: Foundation.Sec::ApplicationSecurityControl,
+  body: (record Foundation.Sec::ApplicationSecurityControl {index := 0, riskIndex := 0})
+}
+
+definition{
+  name: control01ReviewedPackages,
+  parameters: [],
+  result: Foundation.Sec::ApplicationSecurityControl,
+  body: (record Foundation.Sec::ApplicationSecurityControl {index := 1, riskIndex := 1})
+}
+
+definition{
+  name: control02LoopbackOrigin,
+  parameters: [],
+  result: Foundation.Sec::ApplicationSecurityControl,
+  body: (record Foundation.Sec::ApplicationSecurityControl {index := 2, riskIndex := 2})
+}
+
+definition{
+  name: control03Limits,
+  parameters: [],
+  result: Foundation.Sec::ApplicationSecurityControl,
+  body: (record Foundation.Sec::ApplicationSecurityControl {index := 3, riskIndex := 3})
+}
+
+definition{
+  name: control04PathAdmission,
+  parameters: [],
+  result: Foundation.Sec::ApplicationSecurityControl,
+  body: (record Foundation.Sec::ApplicationSecurityControl {index := 4, riskIndex := 4})
+}
+
+definition{
+  name: control05EgressDenied,
+  parameters: [],
+  result: Foundation.Sec::ApplicationSecurityControl,
+  body: (record Foundation.Sec::ApplicationSecurityControl {index := 5, riskIndex := 5})
+}
+
+definition{
+  name: control06TypedResults,
+  parameters: [],
+  result: Foundation.Sec::ApplicationSecurityControl,
+  body: (record Foundation.Sec::ApplicationSecurityControl {index := 6, riskIndex := 6})
+}
+
+definition{
+  name: control07KeyHistory,
+  parameters: [],
+  result: Foundation.Sec::ApplicationSecurityControl,
+  body: (record Foundation.Sec::ApplicationSecurityControl {index := 7, riskIndex := 7})
+}
+
+definition{
+  name: control08RequestStateIntegrity,
+  parameters: [],
+  result: Foundation.Sec::ApplicationSecurityControl,
+  body: (record Foundation.Sec::ApplicationSecurityControl {index := 8, riskIndex := 8})
+}
+
+definition{
+  name: activity00RotateSigningKey,
+  parameters: [],
+  result: Foundation.Sec::SecurityActivity,
+  body: (record Foundation.Sec::SecurityActivity {index := 0, controlIndex := 7})
+}
+
+definition{
+  name: activity01RotateRequestStateKey,
+  parameters: [],
+  result: Foundation.Sec::SecurityActivity,
+  body: (record Foundation.Sec::SecurityActivity {index := 1, controlIndex := 8})
+}
+
+definition{
+  name: activity02ReviewLexiconPackages,
+  parameters: [],
+  result: Foundation.Sec::SecurityActivity,
+  body: (record Foundation.Sec::SecurityActivity {index := 2, controlIndex := 1})
+}
+
+definition{
+  name: activity03DriftCheck,
+  parameters: [],
+  result: Foundation.Sec::SecurityActivity,
+  body: (record Foundation.Sec::SecurityActivity {index := 3, controlIndex := 1})
+}
+
+definition{
+  name: assetRecords,
+  parameters: [],
+  result: (List Foundation.Sec::Asset),
+  body: (cons (asset00VerificationRecords) (cons (asset01SigningKey) (cons (asset02DraftsAndResults) (cons (asset03VerifierHost) (cons (asset04ProfileBundles) (cons (asset05RequestStateKey) (nil Foundation.Sec::Asset)))))))
+}
+
+definition{
+  name: placements,
+  parameters: [],
+  result: (List Placement),
+  body: (cons (record Placement {asset := 0, component := 6}) (cons (record Placement {asset := 0, component := 8}) (cons (record Placement {asset := 1, component := 6}) (cons (record Placement {asset := 2, component := 8}) (cons (record Placement {asset := 3, component := 5}) (cons (record Placement {asset := 4, component := 4}) (cons (record Placement {asset := 5, component := 2}) (nil Placement))))))))
+}
+
+definition{
+  name: threatRecords,
+  parameters: [],
+  result: (List Foundation.Sec::Threat),
+  body: (cons (threat00ForgedAttestation) (cons (threat01MisstatingEntry) (cons (threat02WebOriginAccess) (cons (threat03Exhaustion) (cons (threat04PathEscape) (cons (threat05RequestTimeAcquisition) (cons (threat06ContentSteering) (cons (threat07KeyCompromise) (cons (threat08RequestStateForgery) (cons (threat09LocalProcessImpersonation) (nil Foundation.Sec::Threat)))))))))))
+}
+
+definition{
+  name: riskRecords,
+  parameters: [],
+  result: (List Foundation.Sec::Risk),
+  body: (cons (risk00ForgedAttestation) (cons (risk01MisstatingEntry) (cons (risk02WebOriginAccess) (cons (risk03Exhaustion) (cons (risk04PathEscape) (cons (risk05RequestTimeAcquisition) (cons (risk06ContentSteering) (cons (risk07KeyCompromise) (cons (risk08RequestStateForgery) (cons (risk09LocalProcessImpersonation) (nil Foundation.Sec::Risk)))))))))))
+}
+
+definition{
+  name: controlRecords,
+  parameters: [],
+  result: (List Foundation.Sec::ApplicationSecurityControl),
+  body: (cons (control00SignedRecords) (cons (control01ReviewedPackages) (cons (control02LoopbackOrigin) (cons (control03Limits) (cons (control04PathAdmission) (cons (control05EgressDenied) (cons (control06TypedResults) (cons (control07KeyHistory) (cons (control08RequestStateIntegrity) (nil Foundation.Sec::ApplicationSecurityControl))))))))))
+}
+
+definition{
+  name: activityRecords,
+  parameters: [],
+  result: (List Foundation.Sec::SecurityActivity),
+  body: (cons (activity00RotateSigningKey) (cons (activity01RotateRequestStateKey) (cons (activity02ReviewLexiconPackages) (cons (activity03DriftCheck) (nil Foundation.Sec::SecurityActivity)))))
+}
+
+definition{
+  name: assetNames,
+  parameters: [],
+  result: (List Named),
+  body: (cons (record Named {index := 0, name := "A1 Integrity of verification records", text := "Held by the signer and the store."}) (cons (record Named {index := 1, name := "A2 Signing key", text := "Held by the signer."}) (cons (record Named {index := 2, name := "A3 Drafts and results", text := "Held by the store."}) (cons (record Named {index := 3, name := "A4 Verifier host", text := "The host of the verifier."}) (cons (record Named {index := 4, name := "A5 Profile bundles and lexicons", text := "Held by the engine-host."}) (cons (record Named {index := 5, name := "A6 `requestState` integrity key", text := "Held by the protocol core."}) (nil Named)))))))
+}
+
+definition{
+  name: threatNames,
+  parameters: [],
+  result: (List Named),
+  body: (cons (record Named {index := 0, name := "R1 threat", text := "A forged attestation, recomputed so its ID is consistent, presented as genuine (LexLean SPEC §22.9)"}) (cons (record Named {index := 1, name := "R2 threat", text := "A lexicon entry renders words that misstate its denotation"}) (cons (record Named {index := 2, name := "R3 threat", text := "A web page or another host reaches the server"}) (cons (record Named {index := 3, name := "R4 threat", text := "Requests exhaust verifier memory, time or capacity"}) (cons (record Named {index := 4, name := "R5 threat", text := "A draft path escapes the source roots"}) (cons (record Named {index := 5, name := "R6 threat", text := "Request-time network acquisition"}) (cons (record Named {index := 6, name := "R7 threat", text := "Returned content steers the agent as instructions"}) (cons (record Named {index := 7, name := "R8 threat", text := "Signing key compromise"}) (cons (record Named {index := 8, name := "R9 threat", text := "A client forges or alters `requestState`"}) (cons (record Named {index := 9, name := "R10 threat", text := "Another local process on the host calls the server as the principal"}) (nil Named)))))))))))
+}
+
+definition{
+  name: controlNames,
+  parameters: [],
+  result: (List Named),
+  body: (cons (record Named {index := 0, name := "K1", text := "every verification record signed as an in-toto statement in a DSSE envelope"}) (cons (record Named {index := 1, name := "K2", text := "packages enter only through a setup lock after maintainer review; the profile ID binds the review records"}) (cons (record Named {index := 2, name := "K3", text := "loopback binding; `Origin`/`Host` validation"}) (cons (record Named {index := 3, name := "K4", text := "LexLean limits (`LLS8002`), `verify.memory_kib`, one process per task, `verify.concurrency`, cancellation, `rate.tool_calls`"}) (cons (record Named {index := 4, name := "K5", text := "admission of NFC `.lex.tex` paths under a source root; materialization refuses symlinks in a profile bundle; LexLean `LLS8001` last"}) (cons (record Named {index := 5, name := "K6", text := "`engine-host` and `verifier` egress denied; `lock` not an effect"}) (cons (record Named {index := 6, name := "K7", text := "typed results; module text only in data fields"}) (cons (record Named {index := 7, name := "K8", text := "key by reference, rotated, published key history with revocations"}) (cons (record Named {index := 8, name := "K9", text := "`requestState` integrity-protected with `request-state-key`"}) (nil Named))))))))))
+}
+
+definition{
+  name: activityNames,
+  parameters: [],
+  result: (List Named),
+  body: (cons (record Named {index := 0, name := "Rotate the signing key", text := "The signing key is rotated on the owner-set period (#19); the key history records every rotation and revocation."}) (cons (record Named {index := 1, name := "Rotate the request-state-key", text := "The request-state-key is rotated on the owner-set period (#19)."}) (cons (record Named {index := 2, name := "Review lexicon packages", text := "A maintainer reviews every lexicon package before a profile that contains it is provisioned; the review record enters the profile ID."}) (cons (record Named {index := 3, name := "Drift check per profile", text := "Each profile is checked for drift: its lock, its recomputed profile ID and its toolchain hashes (#13)."}) (nil Named)))))
+}
+
+definition{
+  name: measurements,
+  parameters: [],
+  result: (List Measurement),
+  body: (cons (record Measurement {risk := 0, check := "every envelope F10/F12 return validates under the key history", status := (ctor MeasureStatus.Executed "Executed by the signed record as built (#11): the signer writes each envelope with a key whose entry it has appended to the key history (SG-01, SG-05), validate accepts the envelope of a verification and of the lookup only against that history and the bytes of attestation.json (SG-03), every verification that ends verified leaves exactly that envelope in the store (SG-10), and the lookup returns those bytes, which validate (SG-11); SG-03, SG-10 and SG-11 observe it, with a negative test for each refusal in SG-04.")}) (cons (record Measurement {risk := 1, check := "no profile served without a review record per package digest", status := (ctor MeasureStatus.Executed "Executed by provisioning as built (#8): the operator command gateway-provision install refuses a profile with a locked path or Git package that has no review record naming its ID, version and tree digest (ReviewMissing), a malformed, stale or repeated record, and leaves the store as it was, so no profile is served without a review record per package digest; VO-06 and VO-07 observe the refusals and VO-15 requires a negative test of each, and the bytes of every record enter the profile ID (VO-02), so a record removed or changed changes the ID.")}) (cons (record Measurement {risk := 2, check := "scenario `dns-rebinding-protection` passes", status := (ctor MeasureStatus.Executed "Executed by the pinned server suite and the adapter as built: dns-rebinding-protection passes against the served gateway (GW-12, no entry of gateway/waiting.json), and the adapter refuses each foreign Origin with OriginForbidden before the core is called (GW-13), so a foreign Host or Origin is refused with 403 on loopback; the loopback binding itself is the deployment of #17 and the residual risk R10.")}) (cons (record Measurement {risk := 3, check := "a planted over-limit draft fails with `LLS8002`, no other task affected; calls over the rate refused", status := (ctor MeasureStatus.Executed "Executed by the task host as built (#11): TH-13 verifies a draft that exceeds a limit of its project as a task, which ends failed with LLS8002 while a verification started before it ends verified with its record and the table holds both as completed, so no other task is affected, and TH-12 serves 102 calls through the adapter with the real host, of which the first 100 run and the 101st and 102nd are refused with 429 before any tool runs; the values of rate.tool_calls and of the limits are owner-set (#19).")}) (cons (record Measurement {risk := 4, check := "a planted `..` path refused before any `Engine` call", status := (ctor MeasureStatus.Executed "Executed by path admission as built: the exported root admitRun, which declares no engine effect, refuses each escape form with a typed refusal, and admittedPathHasNoDotDot proves that an admitted path has no `..` component; the symlink clause of K5 is executed by DR-08, which hands the materialization of drafts (#9) a profile bundle that holds a symbolic link and requires the host failure project-refused, so no clause is pending.")}) (cons (record Measurement {risk := 5, check := "observed egress zero", status := (ctor MeasureStatus.Pending "Executed against the deployment (#17), where egress is denied; the effect set is declared in #7.")}) (cons (record Measurement {risk := 6, check := "every result validates against its output schema", status := (ctor MeasureStatus.Executed "Executed by the tool results as built (#10): TL-16 gives each tool that lists an output schema (lexlean_check, lexlean_snapshot, lexlean_format, lexlean_build and lexlean_explain) a success and the refusals of a selection and of a limit, and requires each structured result to validate against the schema that tools/list gives, with a validator of its own beside the core validator, which refuses a result that breaks the schema (TL-02); the tools that list no output schema return typed records and are not measured by it.")}) (cons (record Measurement {risk := 7, check := "an envelope under a revoked key fails validation", status := (ctor MeasureStatus.Executed "Executed by the key history as built (#11): revoke sets revoked_at and every envelope of that key then fails with KeyRevoked while the envelopes of another key still validate, and a revoked key signs nothing (SG-04, SG-05); a history that cannot be written or read gives no envelope (SG-07); the key custody and rotation period are owner-set (#19).")}) (cons (record Measurement {risk := 8, check := "scenario `input-required-result-tampered-state` passes", status := (ctor MeasureStatus.Pending "The scenario waits (#45): no tool of the gateway asks the client for input, so the core issues no requestState to tamper with; executed through the MCP conformance oracle once a tool does (#45, #17).")}) (cons (record Measurement {risk := 9, check := "recorded as a residual risk of `mcp-loopback`", status := (ctor MeasureStatus.Residual "none in this release: authorization is outside it, closed by MCP#15's resource-server oracle")}) (nil Measurement)))))))))))
+}
+
+definition{
+  name: residuals,
+  parameters: [],
+  result: (List Residual),
+  body: (cons (record Residual {risk := 9, rationale := "none in this release: authorization is outside it, closed by MCP#15's resource-server oracle"}) (nil Residual))
+}
+
+definition{
+  name: nonEmpty,
+  parameters: [text : String],
+  result: Bool,
+  body: (if (prim equal text "" : Bool) then false else true)
+}
+
+definition{
+  name: namedIndexes,
+  parameters: [records : (List Named)],
+  result: (List Nat),
+  body: (match records
+    | List.nil => (nil Nat)
+    | List.cons head rest => (cons (project head index) (namedIndexes rest))),
+  recursive_argument: records
+}
+
+definition{
+  name: assetIndexes,
+  parameters: [records : (List Foundation.Sec::Asset)],
+  result: (List Nat),
+  body: (match records
+    | List.nil => (nil Nat)
+    | List.cons head rest => (cons (project head index) (assetIndexes rest))),
+  recursive_argument: records
+}
+
+definition{
+  name: assetComponents,
+  parameters: [records : (List Foundation.Sec::Asset)],
+  result: (List Nat),
+  body: (match records
+    | List.nil => (nil Nat)
+    | List.cons head rest => (cons (project head componentIndex) (assetComponents rest))),
+  recursive_argument: records
+}
+
+definition{
+  name: threatIndexes,
+  parameters: [records : (List Foundation.Sec::Threat)],
+  result: (List Nat),
+  body: (match records
+    | List.nil => (nil Nat)
+    | List.cons head rest => (cons (project head index) (threatIndexes rest))),
+  recursive_argument: records
+}
+
+definition{
+  name: riskIndexes,
+  parameters: [records : (List Foundation.Sec::Risk)],
+  result: (List Nat),
+  body: (match records
+    | List.nil => (nil Nat)
+    | List.cons head rest => (cons (project head index) (riskIndexes rest))),
+  recursive_argument: records
+}
+
+definition{
+  name: riskAssets,
+  parameters: [records : (List Foundation.Sec::Risk)],
+  result: (List Nat),
+  body: (match records
+    | List.nil => (nil Nat)
+    | List.cons head rest => (cons (project head assetIndex) (riskAssets rest))),
+  recursive_argument: records
+}
+
+definition{
+  name: riskThreats,
+  parameters: [records : (List Foundation.Sec::Risk)],
+  result: (List Nat),
+  body: (match records
+    | List.nil => (nil Nat)
+    | List.cons head rest => (cons (project head threatIndex) (riskThreats rest))),
+  recursive_argument: records
+}
+
+definition{
+  name: controlIndexes,
+  parameters: [records : (List Foundation.Sec::ApplicationSecurityControl)],
+  result: (List Nat),
+  body: (match records
+    | List.nil => (nil Nat)
+    | List.cons head rest => (cons (project head index) (controlIndexes rest))),
+  recursive_argument: records
+}
+
+definition{
+  name: controlRisks,
+  parameters: [records : (List Foundation.Sec::ApplicationSecurityControl)],
+  result: (List Nat),
+  body: (match records
+    | List.nil => (nil Nat)
+    | List.cons head rest => (cons (project head riskIndex) (controlRisks rest))),
+  recursive_argument: records
+}
+
+definition{
+  name: activityIndexes,
+  parameters: [records : (List Foundation.Sec::SecurityActivity)],
+  result: (List Nat),
+  body: (match records
+    | List.nil => (nil Nat)
+    | List.cons head rest => (cons (project head index) (activityIndexes rest))),
+  recursive_argument: records
+}
+
+definition{
+  name: activityControls,
+  parameters: [records : (List Foundation.Sec::SecurityActivity)],
+  result: (List Nat),
+  body: (match records
+    | List.nil => (nil Nat)
+    | List.cons head rest => (cons (project head controlIndex) (activityControls rest))),
+  recursive_argument: records
+}
+
+definition{
+  name: placementAssets,
+  parameters: [records : (List Placement)],
+  result: (List Nat),
+  body: (match records
+    | List.nil => (nil Nat)
+    | List.cons head rest => (cons (project head asset) (placementAssets rest))),
+  recursive_argument: records
+}
+
+definition{
+  name: placementComponents,
+  parameters: [records : (List Placement)],
+  result: (List Nat),
+  body: (match records
+    | List.nil => (nil Nat)
+    | List.cons head rest => (cons (project head component) (placementComponents rest))),
+  recursive_argument: records
+}
+
+definition{
+  name: measurementRisks,
+  parameters: [records : (List Measurement)],
+  result: (List Nat),
+  body: (match records
+    | List.nil => (nil Nat)
+    | List.cons head rest => (cons (project head risk) (measurementRisks rest))),
+  recursive_argument: records
+}
+
+definition{
+  name: residualRisks,
+  parameters: [records : (List Residual)],
+  result: (List Nat),
+  body: (match records
+    | List.nil => (nil Nat)
+    | List.cons head rest => (cons (project head risk) (residualRisks rest))),
+  recursive_argument: records
+}
+
+definition{
+  name: uncontrolled,
+  parameters: [risks : (List Nat), controlled : (List Nat)],
+  result: (List Nat),
+  body: (match risks
+    | List.nil => (nil Nat)
+    | List.cons head rest => (if (Architecture::natMember head controlled) then (uncontrolled rest controlled) else (cons head (uncontrolled rest controlled)))),
+  recursive_argument: risks
+}
+
+definition{
+  name: viewComponents,
+  parameters: [wanted : Nat, specs : (List Architecture::ViewSpec)],
+  result: (List Nat),
+  body: (match specs
+    | List.nil => (nil Nat)
+    | List.cons head rest => (if ((project head view) =? wanted) then (project head components) else (viewComponents wanted rest))),
+  recursive_argument: specs
+}
+
+definition{
+  name: placedAt,
+  parameters: [asset : Nat, component : Nat, rows : (List Placement)],
+  result: Bool,
+  body: (match rows
+    | List.nil => false
+    | List.cons head rest => ((((project head asset) =? asset) && ((project head component) =? component)) || (placedAt asset component rest))),
+  recursive_argument: rows
+}
+
+definition{
+  name: primaryPlaced,
+  parameters: [assets : (List Foundation.Sec::Asset), rows : (List Placement)],
+  result: Bool,
+  body: (match assets
+    | List.nil => true
+    | List.cons head rest => ((placedAt (project head index) (project head componentIndex) rows) && (primaryPlaced rest rows))),
+  recursive_argument: assets
+}
+
+definition{
+  name: likelihoodRank,
+  parameters: [likelihood : Foundation.Sec::Likelihood],
+  result: Nat,
+  body: (match likelihood
+    | Foundation.Sec::Likelihood.low => 0
+    | Foundation.Sec::Likelihood.medium => 1
+    | Foundation.Sec::Likelihood.high => 2)
+}
+
+definition{
+  name: likelihoodRanks,
+  parameters: [records : (List Foundation.Sec::Risk)],
+  result: (List Nat),
+  body: (match records
+    | List.nil => (nil Nat)
+    | List.cons head rest => (cons (likelihoodRank (project head likelihood)) (likelihoodRanks rest))),
+  recursive_argument: records
+}
+
+definition{
+  name: impactIsCritical,
+  parameters: [impact : Foundation.Sec::Impact],
+  result: Bool,
+  body: (match impact
+    | Foundation.Sec::Impact.minor => false
+    | Foundation.Sec::Impact.major => false
+    | Foundation.Sec::Impact.critical => true)
+}
+
+definition{
+  name: impactIsMajor,
+  parameters: [impact : Foundation.Sec::Impact],
+  result: Bool,
+  body: (match impact
+    | Foundation.Sec::Impact.minor => false
+    | Foundation.Sec::Impact.major => true
+    | Foundation.Sec::Impact.critical => false)
+}
+
+definition{
+  name: criticalRisks,
+  parameters: [records : (List Foundation.Sec::Risk)],
+  result: (List Nat),
+  body: (match records
+    | List.nil => (nil Nat)
+    | List.cons head rest => (if (impactIsCritical (project head impact)) then (cons (project head index) (criticalRisks rest)) else (criticalRisks rest))),
+  recursive_argument: records
+}
+
+definition{
+  name: majorRisks,
+  parameters: [records : (List Foundation.Sec::Risk)],
+  result: (List Nat),
+  body: (match records
+    | List.nil => (nil Nat)
+    | List.cons head rest => (if (impactIsMajor (project head impact)) then (cons (project head index) (majorRisks rest)) else (majorRisks rest))),
+  recursive_argument: records
+}
+
+definition{
+  name: measurementHonest,
+  parameters: [entry : Measurement, residual : (List Nat)],
+  result: Bool,
+  body: ((nonEmpty (project entry check)) && (match (project entry status)
+    | MeasureStatus.Executed reference => ((not (Architecture::natMember (project entry risk) residual)) && (nonEmpty reference))
+    | MeasureStatus.Pending reason => ((not (Architecture::natMember (project entry risk) residual)) && (nonEmpty reason))
+    | MeasureStatus.Residual rationale => ((Architecture::natMember (project entry risk) residual) && (nonEmpty rationale))))
+}
+
+definition{
+  name: measurementsHonest,
+  parameters: [records : (List Measurement), residual : (List Nat)],
+  result: Bool,
+  body: (match records
+    | List.nil => true
+    | List.cons head rest => ((measurementHonest head residual) && (measurementsHonest rest residual))),
+  recursive_argument: records
+}
+
+definition{
+  name: pendingRisks,
+  parameters: [records : (List Measurement)],
+  result: (List Nat),
+  body: (match records
+    | List.nil => (nil Nat)
+    | List.cons head rest => (match (project head status)
+      | MeasureStatus.Executed reference => (pendingRisks rest)
+      | MeasureStatus.Pending reason => (cons (project head risk) (pendingRisks rest))
+      | MeasureStatus.Residual rationale => (pendingRisks rest))),
+  recursive_argument: records
+}
+
+definition{
+  name: executedRisks,
+  parameters: [records : (List Measurement)],
+  result: (List Nat),
+  body: (match records
+    | List.nil => (nil Nat)
+    | List.cons head rest => (match (project head status)
+      | MeasureStatus.Executed reference => (cons (project head risk) (executedRisks rest))
+      | MeasureStatus.Pending reason => (executedRisks rest)
+      | MeasureStatus.Residual rationale => (executedRisks rest))),
+  recursive_argument: records
+}
+
+definition{name: pendingClauses, parameters: [], result: (List Named), body: (nil Named)}
+
+definition{
+  name: rationaleNamed,
+  parameters: [records : (List Residual)],
+  result: Bool,
+  body: (match records
+    | List.nil => true
+    | List.cons head rest => ((nonEmpty (project head rationale)) && (rationaleNamed rest))),
+  recursive_argument: records
+}
+
+definition{
+  name: securityViewComponents,
+  parameters: [],
+  result: (List Nat),
+  body: (viewComponents 1 (Architecture::viewSpecs))
+}
+
+definition{
+  name: riskChainHolds,
+  parameters: [],
+  result: Bool,
+  body: ((Architecture::allMembers (riskIndexes (riskRecords)) (measurementRisks (measurements))) && (Architecture::sameNats (uncontrolled (riskIndexes (riskRecords)) (controlRisks (controlRecords))) (residualRisks (residuals))))
+}
+
+definition{
+  name: securityValid,
+  parameters: [],
+  result: Bool,
+  body: ((Architecture::sameNats (namedIndexes (assetNames)) (assetIndexes (assetRecords))) && ((Architecture::sameNats (namedIndexes (threatNames)) (threatIndexes (threatRecords))) && ((Architecture::sameNats (namedIndexes (controlNames)) (controlIndexes (controlRecords))) && ((Architecture::sameNats (namedIndexes (activityNames)) (activityIndexes (activityRecords))) && ((Architecture::allMembers (assetComponents (assetRecords)) (Architecture::componentIndexes (Architecture::componentRecords))) && ((Architecture::allMembers (placementComponents (placements)) (securityViewComponents)) && ((Architecture::allMembers (placementAssets (placements)) (assetIndexes (assetRecords))) && ((Architecture::allMembers (assetIndexes (assetRecords)) (placementAssets (placements))) && ((primaryPlaced (assetRecords) (placements)) && ((Architecture::allMembers (riskAssets (riskRecords)) (assetIndexes (assetRecords))) && ((Architecture::sameNats (riskThreats (riskRecords)) (threatIndexes (threatRecords))) && ((Architecture::allMembers (controlRisks (controlRecords)) (riskIndexes (riskRecords))) && ((Architecture::allMembers (activityControls (activityRecords)) (controlIndexes (controlRecords))) && ((Architecture::sameNats (measurementRisks (measurements)) (riskIndexes (riskRecords))) && ((Architecture::sameNats (uncontrolled (riskIndexes (riskRecords)) (controlRisks (controlRecords))) (residualRisks (residuals))) && ((Architecture::allMembers (residualRisks (residuals)) (riskIndexes (riskRecords))) && ((rationaleNamed (residuals)) && (measurementsHonest (measurements) (residualRisks (residuals))))))))))))))))))))
+}
+
+theorem{
+  name: securityModelHolds,
+  parameters: [],
+  statement: ((securityValid) = true),
+  proof: decide{}
+}
+
+theorem{
+  name: riskChainIsComplete,
+  parameters: [],
+  statement: ((riskChainHolds) = true),
+  proof: decide{}
+}
+
+theorem{
+  name: everyRiskHasMeasurement,
+  parameters: [],
+  statement: ((Architecture::allMembers (riskIndexes (riskRecords)) (measurementRisks (measurements))) = true),
+  proof: decide{}
+}
+
+theorem{
+  name: uncontrolledRiskIsR10,
+  parameters: [],
+  statement: ((uncontrolled (riskIndexes (riskRecords)) (controlRisks (controlRecords))) = (cons 9 (nil Nat))),
+  proof: decide{}
+}
+
+theorem{
+  name: residualRiskIsR10,
+  parameters: [],
+  statement: ((residualRisks (residuals)) = (cons 9 (nil Nat))),
+  proof: decide{}
+}
+
+theorem{
+  name: likelihoodsAreAsBound,
+  parameters: [],
+  statement: ((likelihoodRanks (riskRecords)) = (cons 0 (cons 1 (cons 1 (cons 2 (cons 1 (cons 0 (cons 1 (cons 0 (cons 0 (cons 1 (nil Nat)))))))))))),
+  proof: decide{}
+}
+
+theorem{
+  name: criticalRisksAre,
+  parameters: [],
+  statement: ((criticalRisks (riskRecords)) = (cons 0 (cons 1 (cons 2 (cons 4 (cons 7 (nil Nat))))))),
+  proof: decide{}
+}
+
+theorem{
+  name: majorRisksAre,
+  parameters: [],
+  statement: ((majorRisks (riskRecords)) = (cons 3 (cons 5 (cons 6 (cons 8 (cons 9 (nil Nat))))))),
+  proof: decide{}
+}
+
+theorem{
+  name: measurementsPendingAreR6AndR9,
+  parameters: [],
+  statement: ((pendingRisks (measurements)) = (cons 5 (cons 8 (nil Nat)))),
+  proof: decide{}
+}
+
+theorem{
+  name: executedMeasurementsAreR1ToR5R7AndR8,
+  parameters: [],
+  statement: ((executedRisks (measurements)) = (cons 0 (cons 1 (cons 2 (cons 3 (cons 4 (cons 6 (cons 7 (nil Nat))))))))),
+  proof: decide{}
+}
+
+theorem{
+  name: noClauseIsPending,
+  parameters: [],
+  statement: ((namedIndexes (pendingClauses)) = (nil Nat)),
+  proof: decide{}
+}
+
+theorem{
+  name: assetsInSecurityView,
+  parameters: [],
+  statement: ((Architecture::allMembers (assetComponents (assetRecords)) (securityViewComponents)) = true),
+  proof: decide{}
+}
+
+theorem{
+  name: activityControlsAre,
+  parameters: [],
+  statement: ((activityControls (activityRecords)) = (cons 7 (cons 8 (cons 1 (cons 1 (nil Nat)))))),
+  proof: decide{}
+}
+\end{semanticmodule}
+\end{lexlean}

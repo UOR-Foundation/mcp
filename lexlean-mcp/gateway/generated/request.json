@@ -1,0 +1,1 @@
+{"spec":"lexlean/production-request/1","roots":[{"root":"LexLeanMcpGateway.Gateway.gatewayRun","package":{"name":"lexlean_mcp_gateway_core","version":"0.1.0"},"targets":[{"id":"rust-std","digest":"f5095d80d7771c6ab6a6aa4c38fdce0621322c9d1e5b6f85435a4f2dbd410b35"}]}]}

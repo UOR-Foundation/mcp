@@ -1,0 +1,1563 @@
+# model/ids.toml --- the conformance ID register.
+#
+# Every ID this repository claims, in one place, so that nothing is referenced
+# without being defined. `CONFORMANCE.md` is generated from this file. A test
+# whose name ends in an ID not listed here fails `check-model`, and an ID listed
+# here with no scenario and no test fails it too (CM-02).
+#
+# `level` is the honesty level (R2):
+#   some-true  a fact reproduced from an authority; not established here
+#   build      constructed here and validated against its oracle
+#   open       measured and reported, never asserted
+#
+# Every row here has a scenario in `features/suites/` and a test whose name ends
+# in the ID, lowercased with underscores (R3, CM-02). There is no "pending"
+# state: a capability that is not built does not get a row, and every row in this
+# file is built.
+#
+# The Unicode normalization decision (issue #25) is the first capability
+# registered: NF-01..NF-13. Draft admission as loops, exported as a production
+# root (issue #9, F3), registers DL-01..DL-04. Canonical ordering by a stable
+# merge sort (issue #9, item 2 of the second finding) registers NF-14 and NF-15.
+# The first executed measurement of the threat model (issue #14, R5) registers SM-01.
+# The AC-07 fixture register (issue #10) registers FX-01 to FX-08: two rows that
+# reproduce the negative fixtures of the pinned LexLean and six that are checked here.
+# The owner-set values of issue #19 register OV-01..OV-03.
+# The closed host effect set of issue #7 (E1 to E10, its codec and its negative
+# theorem) registers EF-01..EF-08; its closed view and form fields (E1 and E2, issue #9) register EF-09. The generated half of issue #7 (the gateway, its
+# binding and its acceptance vectors) registers GW-01..GW-09.
+# The executable measures of Q2 and Q8 of issue #15 register QM-01 to QM-08: two rows that
+# reproduce the pinned LexLean (its public API and its diagnostic registry) and six that are checked here.
+# The loopback deployment of issue #17 as a PrismPM host-effect system model registers DP-01 to DP-07.
+# The features F1 to F13 and journeys J1 to J6 of issue #18 register FJ-01..FJ-10: the
+# model-side slice; prismpm check runs their rules since MC-01.
+# The observability model of issue #16 registers OB-01..OB-10: three rows that reproduce
+# LexLean, MCP and W3C facts and seven that are checked here.
+# The model-side slice of the profiles and vocabulary of issue #8 (profile identity, language rule,
+# Atlas profile) registers PF-01..PF-09: one row that reproduces the pinned LexLean and eight that are checked here.
+# The gateway side of issue #8 (provisioning, the profile ID of the host, lexlean_profiles,
+# lexlean_lexicon_search, the resource template and completion) registers VO-01..VO-16.
+# The tool semantics of issue #10 (F4 to F7: check, snapshot, format and build agree with
+# the CLI) register TL-01..TL-09. lexlean_explain (F11, issue #10) registers TL-10..TL-14, and the
+# adapter's own refusal of a foreign Origin (issue #45) registers GW-13. The running clause of Q2 registers TL-15.
+# The draft tools of issue #9 (F3: identity, admission, storage, reading and materialization of drafts)
+# register DR-01..DR-11; lexlean_draft_assemble and the structured read of lexlean_draft_read register DR-12..DR-16.
+# prismpm check on the root model (issues #5, #14, #15 and #18) registers MC-01..MC-03.
+# The signer as a program of its own, the first service of issue #17, registers SG-16..SG-19.
+# The verifier host, the third service of issue #17, registers VS-01..VS-05.
+# The engine host as a program of its own, the second service of issue #17, registers EH-01..EH-04.
+# What the examples showed of the record (issue #15) registers SG-20 and SG-21, and their verification beside the CLI VP-08.
+
+spec = "template/1"
+
+[[id]]
+id = "NF-01"
+level = "build"
+suite = "nfc"
+statement = "The pinned Unicode Character Database files (UnicodeData.txt, CompositionExclusions.txt, DerivedNormalizationProps.txt, NormalizationTest.txt) are the Unicode 17.0.0 files whose SHA-256 digests the authorities record, and 17.0.0 is the Unicode version of unicode-normalization 0.1.25, the crate LexLean v0.4.0 at `e0b74b8` pins."
+
+[[id]]
+id = "NF-02"
+level = "build"
+suite = "nfc"
+statement = "The committed artifacts/nfc-tables-low.bin, artifacts/nfc-tables-high.bin, artifacts/nfc-sample.bin and src/NfcTables.lex.tex equal, byte for byte, a fresh generation from the pinned files, and the SHA-256 of each artifact equals the digest in its artifact declaration and in lexlean.toml."
+
+[[id]]
+id = "NF-03"
+level = "build"
+suite = "nfc"
+statement = "The LexLean decision answers every line of the pinned NormalizationTest.txt as the file's own invariants state: the c2 and c4 columns are NFC, each of the c1 and c3 columns is NFC exactly when it equals c2, and the c5 column is NFC exactly when it equals c4."
+
+[[id]]
+id = "NF-04"
+level = "build"
+suite = "nfc"
+statement = "For every line of the pinned NormalizationTest.txt, the LexLean canonical decomposition with canonical ordering maps c1, c2 and c3 to c3 and c4 and c5 to c5, and the LexLean NFC maps c1, c2 and c3 to c2 and c4 and c5 to c4."
+
+[[id]]
+id = "NF-05"
+level = "build"
+suite = "nfc"
+statement = "Every code point assigned in the pinned UnicodeData.txt that is not a c1 of Part 1 of NormalizationTest.txt is NFC and is its own NFC and its own canonical decomposition, as the file's conformance clause 2 requires."
+
+[[id]]
+id = "NF-06"
+level = "build"
+suite = "nfc"
+statement = "The LexLean UTF-8 reader returns the scalar value of every Unicode scalar value from its standard UTF-8 encoding."
+
+[[id]]
+id = "NF-07"
+level = "build"
+suite = "nfc"
+statement = "The oracle executes the packages exported from the LexLean roots nfcRun and admitRun, whose recorded digests and compiler semantics ID match the committed files and lexlean.lock."
+
+[[id]]
+id = "NF-08"
+level = "build"
+suite = "nfc"
+statement = "The LexLean decision agrees with unicode-normalization 0.1.25 on every line of the pinned NormalizationTest.txt and on every scalar value; the crate is a cross-check and never the authority."
+
+[[id]]
+id = "NF-09"
+level = "build"
+suite = "nfc"
+statement = "Path admission refuses a path that is valid UTF-8 and not NFC with the typed refusal NotNfc after UTF-8 validation and before the root and suffix checks, and admits an NFC path; the instances are kernel-checked by lexlean verify."
+
+[[id]]
+id = "NF-10"
+level = "build"
+suite = "nfc"
+statement = "The fast bound the generator derives from the pinned files is the least code point that has a nonzero combining class, is in Full_Composition_Exclusion or is the second code point of a canonical pair; the LexLean decision judges every string of two code points below it to be NFC, as unicode-normalization 0.1.25 does, and decomposesFrom is the least code point with a canonical decomposition."
+
+[[id]]
+id = "NF-11"
+level = "build"
+suite = "nfc"
+statement = "Every kernel-checked instance stated in src/Nfc.lex.tex on the sample image holds, with the same value, when the exported LexLean decision runs it on the full tables."
+
+[[id]]
+id = "NF-12"
+level = "build"
+suite = "nfc"
+statement = "Path admission through the exported LexLean root admitRun on the full tables refuses e followed by U+0301 as NotNfc and admits U+00E9, refuses invalid UTF-8 as NotUtf8 before NFC, refuses a non-NFC path as NotNfc before the root and suffix checks, and agrees with the order of the kernel-checked instances of src/Admission.lex.tex."
+
+[[id]]
+id = "NF-13"
+level = "build"
+suite = "nfc"
+statement = "The exported roots nfcRun and admitRun declare no recursion effect, and run a path of one MiB of scalars on a two MiB thread stack with a typed result: no stage recurses to a depth bounded by the input."
+
+[[id]]
+id = "NF-14"
+level = "build"
+suite = "nfc"
+statement = "Canonical ordering sorts each run of non-starters by combining class with a stable merge sort, so the cost of the NFC decision in a run of n combining marks is O(n log n): through the exported roots nfcRun and admitRun on a two MiB thread stack, a run of 10^6 combining marks of cyclically descending class, a run of 10^6 marks in ascending class order and a run of 10^6 marks of one class are each decided within a stated time bound, with the NFD, the NFC, the NFC verdict and the path verdict that unicode-normalization 0.1.25 gives, and the NFD of the run of one class keeps the order of its marks."
+
+[[id]]
+id = "NF-15"
+level = "build"
+suite = "nfc"
+statement = "Canonical ordering exchanges only marks whose combining classes are strictly out of order, so marks of equal class keep their order: the kernel-checked instances of src/Nfc.lex.tex state it, and the exported decision gives the NFD and the NFC of unicode-normalization 0.1.25 on every one of 20000 pseudo-random strings of starters and marks drawn from few classes with several marks in each."
+
+[[id]]
+id = "DL-01"
+level = "build"
+suite = "draft"
+statement = "The exported root admitDraftRun declares no recursion effect, its package carries the recorded digests and the compiler semantics ID of lexlean.lock, and the stages of draft admission that run over the rows (rowsStage, the row count, the byte total and the duplicate scan) are executable definitions of src/Admission.lex.tex."
+
+[[id]]
+id = "DL-02"
+level = "build"
+suite = "draft"
+statement = "The exported root admitDraftRun runs on a two MiB thread stack with a typed result for a draft of one million rows: it refuses the draft as TooManyFiles under a small maxFiles, admits a draft whose row count equals maxFiles and whose bytes equal maxBytes, refuses a draft one byte past maxBytes as TooManyBytes, and refuses a draft with a duplicate path as DuplicatePath."
+
+[[id]]
+id = "DL-03"
+level = "build"
+suite = "draft"
+statement = "Draft admission through the exported root admitDraftRun on the full tables gives the verdicts of the kernel-checked instances of admitDraft, with the refusal named by the constructor order of Refusal, and decides in this order: the path refusals of the rows in row order, then TooManyFiles, then TooManyBytes, then DuplicatePath."
+
+[[id]]
+id = "DL-04"
+level = "build"
+suite = "draft"
+statement = "The duplicate scan of draft admission sorts the paths and compares neighbours, so it makes no pairwise comparison of rows: through the exported root admitDraftRun on a two MiB thread stack, a draft of one million rows whose paths are in no sorted order is admitted within a stated time bound, and the same draft with one repeated path is refused as DuplicatePath within the same bound."
+
+[[id]]
+id = "SM-01"
+level = "build"
+suite = "security"
+statement = "The measurement of R5 (path escape) is executed by NF-09, NF-12, DL-01, DL-02, DL-03 and DL-04, whose tests pass, and Security records it as Executed; the symlink clause of K5 is executed by DR-08, so Security records no clause as pending."
+
+[[id]]
+id = "SM-02"
+level = "build"
+suite = "security"
+statement = "The measurement of R2 (a lexicon entry renders words that misstate its denotation) is executed by VO-06, VO-07 and VO-15, whose tests pass, and Security records it as Executed: no profile is installed, and so none served, whose path or Git package has no review record naming its ID, version and tree digest."
+
+[[id]]
+id = "SM-03"
+level = "build"
+suite = "security"
+statement = "The measurement of R1 (a forged attestation) is executed by SG-03, SG-10 and SG-11, whose tests pass, and Security records it as Executed: an envelope of a verification, or one the lookup returns, validates only under the key history and the bytes of attestation.json."
+
+[[id]]
+id = "SM-04"
+level = "build"
+suite = "security"
+statement = "The measurement of R3 (a web origin or another host acting on the loopback gateway) is executed by GW-12 and GW-13, whose tests pass, and Security records it as Executed: dns-rebinding-protection passes against the served gateway and the adapter refuses a foreign Origin before the core is called."
+
+[[id]]
+id = "SM-05"
+level = "build"
+suite = "security"
+statement = "The measurement of R8 (key compromise) is executed by SG-04, SG-05 and SG-07, whose tests pass, and Security records it as Executed: an envelope under a revoked key fails with KeyRevoked, a revoked key signs nothing, and a history that cannot be written gives no envelope; the measurement of R9 stays Pending, naming #45, because no tool of the gateway issues a requestState."
+
+[[id]]
+id = "SM-06"
+level = "build"
+suite = "security"
+statement = "The measurement of R4 (exhaustion) is executed by TH-12 and TH-13, whose tests pass, and Security records it as Executed: a draft over a limit fails with LLS8002 and no other task is affected, and calls over rate.tool_calls are refused with 429 before a tool runs."
+
+[[id]]
+id = "SM-07"
+level = "build"
+suite = "security"
+statement = "The measurement of R7 (returned content steering the agent) is executed by TL-16, whose test passes, and Security records it as Executed: the structured content of every result of a tool that lists an output schema validates against that schema; the tools that list none are not measured by it."
+
+[[id]]
+id = "FX-01"
+level = "some-true"
+suite = "fixtures"
+statement = "LexLean v0.4.0 at `e0b74b8` (commit e0b74b81e6f49c83596a957d232c8383a5db1a25) holds in tests/negative the git tree f5a43991dec0c604c8647c5dd050f183a16832a6 with 298 fixtures, of which 256 run the command check, 1 build, 1 migrate, 32 verify, 4 lock and 4 production."
+
+[[id]]
+id = "FX-02"
+level = "some-true"
+suite = "fixtures"
+statement = "The expected result of each fixture, expected/command.json, is the canonical command result (lexlean/command-result/1) that the LexLean CLI of that commit gives for the project of the fixture, as the check-fixtures gate of LexLean decides; this repository records the results and runs no command."
+
+[[id]]
+id = "FX-03"
+level = "build"
+suite = "fixtures"
+statement = "The files vendored under crates/negative-fixtures/lexlean are the case.toml and the expected files of the pinned tests/negative: each has the SHA-256 the register records, the git trees recomputed from the vendored files and the recorded trees of the project directories are the recorded trees of the fixtures and the pinned tree of tests/negative, and the checksum of the authority covers every vendored file."
+
+[[id]]
+id = "FX-04"
+level = "build"
+suite = "fixtures"
+statement = "Every row of the register is what the vendored bytes give: the command of case.toml, the exit status and the diagnostic codes of the canonical command result, and the digests of both files, with the exit status of case.toml equal to that of the result."
+
+[[id]]
+id = "FX-05"
+level = "build"
+suite = "fixtures"
+statement = "Every fixture of the pinned tree is classified exactly once: no name is listed twice, the register and the vendored directories name the same fixtures, and a fixture is F4 when it runs check, F7 when it runs build, #11 when it runs verify, and excluded when issue #10 leaves it out."
+
+[[id]]
+id = "FX-06"
+level = "build"
+suite = "fixtures"
+statement = "The register has 298 fixtures: 252 for F4, 1 for F7, 32 for #11 and 13 excluded, so 285 reach a tool; every sum is recomputed from the rows, so a hand edit of a row or of a sum fails."
+
+[[id]]
+id = "FX-07"
+level = "build"
+suite = "fixtures"
+statement = "The excluded fixtures are the twelve that issue #10 names, each with the reason it gives, and no other: 2 for CLI argument parsing, 2 for symlinks, 4 for setup and 4 for being outside the product."
+
+[[id]]
+id = "FX-08"
+level = "build"
+suite = "fixtures"
+statement = "Each gate of the register rejects its planted defect: a fixture reclassified, a digest altered, a vendored byte altered or removed, an exclusion without a reason, an exclusion the issue does not make, a name listed twice and a fixture missing; FIXTURES.md records the command, the diagnostic and the restore of each."
+
+[[id]]
+id = "OV-01"
+level = "build"
+suite = "owner-values"
+statement = "No model declaration depends on an unset owner value: the product version, the signing key and request-state-key custody and rotation, every parameter, the retention, the cache time to live, the listen port, the service level objectives and the profile set are bound in src/Product.lex.tex and src/OwnerValues.lex.tex, the ten risk likelihoods are Foundation.Sec.Likelihood constructors in src/Security.lex.tex, and no source applies the Unbound constructor of OwnerValue."
+
+[[id]]
+id = "OV-02"
+level = "build"
+suite = "owner-values"
+statement = "OWNER-VALUES.md and the model state the same value for every owner-set value, in both directions: every row of the proposal table is bound in the model with the same value, every value the model binds has a row, and every row names its evidence, its decider, its status and what changes if it moves."
+
+[[id]]
+id = "OV-03"
+level = "build"
+suite = "owner-values"
+statement = "Each bound value respects the constraint it follows from: draft.max_bytes and draft.max_files hold the largest example and stay within the limits of lexlean.toml, verify.concurrency times verify.memory_kib fits a 16 GiB host, verify.width is within the range of LexLean SPEC 22.11, listen.port is a registered-range port below the ephemeral range, and the product version equals the workspace package version."
+
+[[id]]
+id = "EF-01"
+level = "build"
+suite = "effects"
+statement = "The effect set is the ten effects of issue #7, E1 to E10, and no other: the Effect inductive of src/Effects.lex.tex has exactly those ten constructors in that order, allEffects lists them, their wire names are the dotted names of the issue, and their wire tags are their positions 0 to 9, which EFFECTS.md lists."
+
+[[id]]
+id = "EF-02"
+level = "build"
+suite = "effects"
+statement = "decode is a total function from a wire to Result Effect Refusal with the typed refusals UnknownId, UnknownName and MalformedFrame, and decode inverts encode: for every effect, the frame and the name it encodes to decode back to it, proved by cases on the effect."
+
+[[id]]
+id = "EF-03"
+level = "build"
+suite = "effects"
+statement = "No wire outside the encodings of E1 to E10 decodes: decodeSound states over every Wire, not a list of examples, that a wire which decodes to an effect is that effect's frame or name, proved for every input by cases and induction, and the acceptance vectors refuse with each of the three refusals."
+
+[[id]]
+id = "EF-04"
+level = "build"
+suite = "effects"
+statement = "The wire tags of E1 to E10 are the pairwise distinct numbers 0 to 9 and their wire names are pairwise distinct, decided by the kernel."
+
+[[id]]
+id = "EF-05"
+level = "build"
+suite = "effects"
+statement = "The Engine-call effects E3 to E6 correspond one to one to the four Engine operations check, snapshot, format and build: engineEffect and effectEngine are inverse on them, exactly four effects are Engine calls, and their numbers are 3 to 6."
+
+[[id]]
+id = "EF-06"
+level = "build"
+suite = "effects"
+statement = "No effect name contains a tool name or an MCP method name (Q6): every name is lower case letters and dots with no empty segment and avoids the reserved words lexlean_, tools/, resources/, prompts/ and the other method prefixes, decided by the kernel over the name list."
+
+[[id]]
+id = "EF-07"
+level = "build"
+suite = "effects"
+statement = "Every effect is exercised by an acceptance vector by frame and by name, the vectors decode as they state, and EFFECTS.md lists the vectors of the model, in order, and no other."
+
+[[id]]
+id = "EF-08"
+level = "build"
+suite = "effects"
+statement = "Each gate of the effect set rejects its planted defect: an eleventh effect, a duplicated id, a decode that accepts an unknown wire, an effect name containing a tool name and a mismapped Engine call; EFFECTS.md records the command, the diagnostic and the restore of each."
+
+[[id]]
+id = "EF-09"
+level = "build"
+suite = "effects"
+statement = "E1 store.get and E2 store.put carry fields that the model closes: a View of store.get (Stored 0, Data 1, Spans 2), a Form of store.put (Plain 0, Assemble 1, Rewrite 2) and a Class in their answers (Accepted 0, Refused 1, Absent 2); each decoder is total and proved sound for every number, a number past the last constructor is the typed refusal UnknownView, UnknownForm or UnknownClass, and the set of effects stays the ten of EF-01 with no effect added."
+
+[[id]]
+id = "ST-01"
+level = "build"
+suite = "store"
+statement = "The store layout of lexlean-mcp/store/1 is a closed type of seven directories, profiles, drafts, builds, verifications, index, exports and keys, in that order: each has one distinct wire name, every directory is listed, every wire name parses back to its directory and an unknown name is refused."
+
+[[id]]
+id = "ST-02"
+level = "build"
+suite = "store"
+statement = "The backup set is exactly verifications, keys and the drafts references: the predicate is membership of that set, every item that cannot be recomputed and does not expire is in it, nothing recomputable is in it, and the archive has exactly those three fields."
+
+[[id]]
+id = "ST-03"
+level = "build"
+suite = "store"
+statement = "Retention is a total function of the bound owner values: an attestation record never expires at any age, a draft record expires after store.draft_retention (30 days) and not before, and both durations are the values bound in src/OwnerValues.lex.tex."
+
+[[id]]
+id = "ST-04"
+level = "build"
+suite = "store"
+statement = "The drift check is a total function from the stored profile record, the lock check result, the recomputed profile ID and the recomputed toolchain hashes to one of NoDrift, LockDrift, IdDrift and ToolchainDrift, deciding in that order of precedence: lock, then ID, then toolchain; all eight inputs of the decision are tabulated, and a recomputation that Identity refuses is IdDrift."
+
+[[id]]
+id = "ST-05"
+level = "build"
+suite = "store"
+statement = "The lifecycle is a state machine over the served revision, the served profile set, the previous release, the retired profiles and the records: rollout, rollback, upgrade and retirement keep every record, rollback restores the previous revision and served set, an upgrade serves the new profile and a retired profile is not served."
+
+[[id]]
+id = "ST-06"
+level = "build"
+suite = "store"
+statement = "AC-14 (model): the profile preimage determines its toolchain field for every input, so a new LexLean revision gives another preimage, and after an upgrade the earlier records still resolve and still validate; this is a claim about preimages, not about SHA-256."
+
+[[id]]
+id = "ST-07"
+level = "build"
+suite = "store"
+statement = "AC-15 and AC-17 (model): returning to the previous revision serves its profiles and its revision, a record written after the rollout still resolves after the rollback, and a release rollback resolves every record that resolved before it."
+
+[[id]]
+id = "ST-08"
+level = "build"
+suite = "store"
+statement = "AC-16 (model): after restore from a backup every backed-up record resolves as before, the keys and the draft references are restored, and re-verifying a restored record yields the attestation ID it is stored under because the ID is a function of the profile and the inputs; the signed attestation format stays abstract until #11."
+
+[[id]]
+id = "ST-09"
+level = "build"
+suite = "store"
+statement = "Each law of the store model rejects its planted defect: an attestation that expires, a drift check that reports ToolchainDrift before IdDrift, a rollback that drops a later record and a restore that omits keys each fail lexlean verify; STORE.md records the command, the diagnostic and the restore of each."
+
+[[id]]
+id = "QM-01"
+level = "some-true"
+suite = "quality"
+statement = "LexLean v0.4.0 at `e0b74b8` declares 33 public functions in the files of its stable API surface: 7 methods of Engine, 8 functions of lexlean::sdk, 11 of lexlean::api::production with the methods of its request, result and report, 5 free functions of lexlean::api and the 2 lifecycle functions of lexlean::verify; the vendored copies of crates/lexlean/src/api.rs, api/production.rs, sdk.rs and verify/lifeline.rs are the files of that commit, each with the git blob id the table records."
+
+[[id]]
+id = "QM-02"
+level = "build"
+suite = "quality"
+statement = "The API-to-tool map has one row for each of the 33 public functions the vendored sources declare, with the signature they declare, and no other row; the source declares every function SPEC 24.1, 24.6, 24.7 and 24.8 declare, and Engine and lexlean::sdk have exactly the methods and functions SPEC lists."
+
+[[id]]
+id = "QM-03"
+level = "build"
+suite = "quality"
+statement = "Q2 is measured: every one of the 33 public functions reaches exactly one tool or states a reason no tool does, every tool named is one of the 14 that issues 8 to 12 define, and the 9 functions that reach a tool are the 9 in-scope functions the model of Q2 names (Engine check, snapshot, format, build and verify; sdk assemble, write_module, read_module and declaration_spans)."
+
+[[id]]
+id = "QM-04"
+level = "some-true"
+suite = "quality"
+statement = "LexLean v0.4.0 at `e0b74b8` registers 86 diagnostic codes in model/errors.toml, each with a class, an exit status, a title and a statement, and generates ERRORS.md from the registry, one entry per code, which lexlean explain prints; the vendored copies are the files of that commit."
+
+[[id]]
+id = "QM-05"
+level = "build"
+suite = "quality"
+statement = "Every one of the 86 registered codes is explained: its row has a well formed code in its range, a class with its exit status, a title and a statement, rows are sorted and unique, and ERRORS.md holds one entry for each code, no other, equal to the text explain prints."
+
+[[id]]
+id = "QM-06"
+level = "build"
+suite = "quality"
+statement = "Every diagnostic code that the 298 negative fixtures of AC-07 return is a registered code with an entry in ERRORS.md, so a code in a result resolves through explain."
+
+[[id]]
+id = "QM-07"
+level = "build"
+suite = "quality"
+statement = "The measures of Q1 to Q4 and Q6 to Q8 are Executed in src/Quality.lex.tex, whose tests pass: Q1 by TL-03 and TL-06, which run lexlean_check and lexlean_build beside the CLI, by VP-07, which runs lexlean_verify beside the CLI on the 32 verify fixtures, and by VP-08, which does so on every example but uor-atlas, while its clause for lexlean_verify on uor-atlas stays in pendingClauses (#15); Q2 by QM-01, QM-02 and QM-03 (Q2, whose running clause TL-15 executes); Q4 by the host process accounting (Q4, whose running clause TL-08 executes); and Q8 by QM-04, QM-05 and QM-06 (Q8, whose running clause TL-13 executes). Q3 by the fault cases of the verifier and the signed record (VP-04 and VP-05, a cancelled or lost verifier, and SG-07 and SG-12, a record that cannot be written, each leaving no record); Q6 by EF-06 and GW-06, which find no tool or method name in the source of the host adapter, and Q7 by QM-09, which builds a fixed project to the recorded build_id in every run of just vv; Q5 stays Pending, naming the issue that executes it, pendingClauses holds only the clause of Q1 for lexlean_verify on uor-atlas, and the counts the model states (285 negative fixtures, 9 functions, 86 codes) are those of the pinned files."
+
+[[id]]
+id = "QM-08"
+level = "build"
+suite = "quality"
+statement = "Each gate of Q2 and Q8 rejects its planted defect: a function removed from the map, a tool name misspelled, a function with no tool and no reason, a function both mapped and not exposed, a function added or re-signed upstream, a vendored byte altered or removed, a pin moved without a new import, a code returned that the registry lacks, a code with no statement, an entry removed from ERRORS.md or altered, an exit status that disagrees with its class, rows out of order, Q2 or Q8 flipped back to Pending, the running clause of Q8 left in pendingClauses once TL-13 executes it, the clause of Q2 left in pendingClauses once TL-15 executes it, a measure flipped to Executed without rows, a cited row missing and a count that disagrees; QUALITY.md records the command, the diagnostic and the restore of each."
+
+[[id]]
+id = "QM-09"
+level = "build"
+suite = "quality"
+statement = "The same build_id on linux/amd64 and linux/arm64 (Q7): the build of the fixed project of crates/build-id/fixture by lexlean 0.4.0 has the source ID, the semantic ID and the build_id recorded in fixture/expected, in whichever directory it is built, and a changed source does not have them; just vv runs the test on linux/amd64 for a pull request and on both architectures for main, so both platforms equal one recorded value."
+
+[[id]]
+id = "FJ-01"
+level = "build"
+suite = "features"
+statement = "Thirteen features, F1 to F13, are declared as Foundation.Arch::Feature definitions in src/Features.lex.tex, numbered 1 to 13 in order, and the kernel theorem thirteenFeaturesInOrder holds."
+
+[[id]]
+id = "FJ-02"
+level = "build"
+suite = "features"
+statement = "Six journeys, J1 to J6, are declared as Foundation.Arch::Journey definitions in src/Features.lex.tex, numbered 1 to 6 in order, and the kernel theorem sixJourneysInOrder holds."
+
+[[id]]
+id = "FJ-03"
+level = "build"
+suite = "features"
+statement = "Every feature names at least one interface call, the rule of PP2014, and the kernel theorem everyFeatureHasACall holds."
+
+[[id]]
+id = "FJ-04"
+level = "build"
+suite = "features"
+statement = "Every feature names at least one acceptance row, the rule of PP2015, and the kernel theorem everyFeatureHasAnAcceptanceRow holds."
+
+[[id]]
+id = "FJ-05"
+level = "build"
+suite = "features"
+statement = "Every step of every journey names a declared feature, the rule of PP2016, and the kernel theorem everyJourneyStepNamesAFeature holds."
+
+[[id]]
+id = "FJ-06"
+level = "build"
+suite = "features"
+statement = "Every journey actor is a stakeholder declared in src/Architecture.lex.tex, the rule of PP2017, and the kernel theorems everyJourneyActorIsAStakeholder and stakeholderRowsAreTheArchitectureStakeholders hold."
+
+[[id]]
+id = "FJ-07"
+level = "build"
+suite = "features"
+statement = "Every call and every acceptance row of a feature names a definition of src/Features.lex.tex, the rule of PP2018, every such definition is used by a feature, and the kernel theorems everyCallNamesADefinition, everyAcceptanceRowNamesADefinition and featuresModelHolds hold."
+
+[[id]]
+id = "FJ-08"
+level = "some-true"
+suite = "features"
+statement = "PrismPM main at d11ace6f, the merge of PrismPM#330, declares Foundation.Arch::Feature with a statement, calls and acceptance, and Foundation.Arch::Journey with an actor and steps, and its prism.arch lexicon names them with the entries arch-feature, arch-journey and holo-normalized-features; prismpm check refuses a feature with no call (PP2014), a feature with no acceptance row (PP2015), a journey step naming no declared feature (PP2016), a journey actor that is no declared stakeholder (PP2017), and a malformed declaration or a call or acceptance row that names no definition (PP2018)."
+
+[[id]]
+id = "FJ-09"
+level = "build"
+suite = "features"
+statement = "The prism.arch lexicon and Foundation.Arch of this repository are, byte for byte, the 143 files of PrismPM d11ace6f: the SHA-256 over their path-sorted manifest equals the checksum of the authority A-PRISMPM-ARCH."
+
+[[id]]
+id = "FJ-10"
+level = "build"
+suite = "features"
+statement = "FEATURES.md states one row for each of F1 to F13 and J1 to J6, in order, and every row names where it comes from: an issue of this repository, or needs owner when no issue states it."
+
+[[id]]
+id = "OB-01"
+level = "some-true"
+suite = "observability"
+statement = "LexLean v0.4.0 at `e0b74b8` maps the five variants of ErrorClass, Language, CliOrConfiguration, Environment, SecurityOrLimit and Internal, to the CLI exit codes 1, 2, 3, 4 and 70 (SPEC 24.5 and 23.6), so that the classes 2, 3 and 70 of issue #16 are CliOrConfiguration, Environment and Internal."
+
+[[id]]
+id = "OB-02"
+level = "some-true"
+suite = "observability"
+statement = "The ServerNotification union of the MCP schema 2026-07-28 has eight methods: notifications/cancelled, notifications/progress, notifications/resources/list_changed, notifications/subscriptions/acknowledged, notifications/resources/updated, notifications/prompts/list_changed, notifications/tools/list_changed and notifications/message, the last being the log message a client opts into through the io.modelcontextprotocol/logLevel key of a request's _meta."
+
+[[id]]
+id = "OB-03"
+level = "some-true"
+suite = "observability"
+statement = "W3C Trace Context Level 1 defines traceparent as a two-digit version, a 32-digit trace-id, a 16-digit parent-id and a two-digit trace-flags in lowercase hexadecimal joined by hyphens, forbids version ff and an all-zero trace-id or parent-id, tells a vendor that fails to parse traceparent to ignore it and not to attempt tracestate, and lets a vendor parse a higher version from its first 55 characters; W3C Baggage requires a platform to propagate a baggage-string of at most 64 list-members and 8192 bytes."
+
+[[id]]
+id = "OB-04"
+level = "build"
+suite = "observability"
+statement = "A telemetry record holds no module text and no lexicon search query, by its types: the free-text fields of the log record and the span record, the log body, the tool arguments, the search query and the status text, have the type Redacted, whose only value is Withheld, and the kernel checks that Redacted has one value, that redaction ignores its text, and that for every input the record built from it is the same record whatever text its free-text fields carry."
+
+[[id]]
+id = "OB-05"
+level = "build"
+suite = "observability"
+statement = "The service level indicators are data: one definition for each of S1 to S8 of src/OwnerValues.lex.tex, in the same order and with the same unit, with a distinct metric name and a label set drawn from the ErrorClass, the protocol error code, the outcome and the profile; they are the seven indicators of issue #16 and the signing failure count its alert on signing failures needs."
+
+[[id]]
+id = "OB-06"
+level = "build"
+suite = "observability"
+statement = "The alert predicates are total functions of a metric sample whose thresholds are read from the S-values of src/OwnerValues.lex.tex: the alerts on class 2, class 3 and class 70 tool outcomes, on a failed child group end, on a profile drift and on a signing failure each fire on a sample one above the threshold and stay silent on a healthy sample, and the classes 1 and 4 and the ended and already-gone group ends never alert."
+
+[[id]]
+id = "OB-07"
+level = "build"
+suite = "observability"
+statement = "The traceparent parser gives, for the examples of W3C Trace Context and for each rule of OB-03, the fields of the header or the typed fault that refuses it: length, separator, digit, forbidden version, zero trace-id and zero parent-id, and it accepts a higher version whose extra fields follow a hyphen and refuses a version 00 header that is longer than 55 characters."
+
+[[id]]
+id = "OB-08"
+level = "build"
+suite = "observability"
+statement = "Trace context extraction is a total function of the _meta entries of a request: it gives the parsed traceparent or its typed fault, drops tracestate when the traceparent is absent or refused, carries baggage independently of the traceparent, carries tracestate up to 512 and baggage up to 8192 bytes and drops what is longer, refuses a traceparent that occurs twice or is not text, and ignores every other key."
+
+[[id]]
+id = "OB-09"
+level = "build"
+suite = "observability"
+statement = "The server notifications this product can emit are a closed set, the type Emitted with the one constructor Progress, and the kernel checks that no emitted notification is notifications/message and that the emitted methods are notifications/progress alone."
+
+[[id]]
+id = "OB-10"
+level = "build"
+suite = "observability"
+statement = "Each theorem of src/Observability.lex.tex that carries a claim rejects its planted defect under lexlean verify: a free-text field kept without redaction, an alert threshold off by one, a malformed traceparent accepted, a tracestate kept after a refused traceparent, and notifications/message added to the emitted set; OBSERVABILITY.md records the command, the diagnostic and the restore of each."
+
+[[id]]
+id = "OB-11"
+level = "build"
+suite = "observability"
+statement = "Every service level indicator S1 to S8 is emitted by the host as OpenTelemetry metrics (OTLP/JSON) under the names of sliDefs: tool outcomes by class from the Engine tools and the verifier, protocol errors by code, check latency, verify duration and outcome, queue wait, child group ends, profile drift and signing failures."
+
+[[id]]
+id = "OB-12"
+level = "build"
+suite = "observability"
+statement = "Each alert of the model (classes 2, 3 and 70, a failed child group end, a profile drift and a signing failure) fires as an error log record on its planted condition inside the window of its objective, fires on no healthy condition, and a lost verifier raises the class 70 alert."
+
+[[id]]
+id = "OB-13"
+level = "build"
+suite = "observability"
+statement = "No telemetry record the host emits contains module text, call arguments or a lexicon search query: the text passes through redact, which keeps nothing, and a profile label that is not a profile name is other; a span carries the trace of the request's _meta."
+
+[[id]]
+id = "OB-14"
+level = "build"
+suite = "observability"
+statement = "The host reads traceparent, tracestate and baggage from _meta as the model's extract does, restarting the trace on a malformed traceparent and dropping tracestate over 512 and baggage over 8192 bytes, and it emits no notification or log message."
+
+[[id]]
+id = "OB-15"
+level = "build"
+suite = "observability"
+statement = "The host implements the generated host's per-request methods: request_begin continues the trace the request's _meta carries, request_end ends that request's span with its JSON-RPC method, the class of a tool of that request that failed and the protocol error code of its answer, counts the request and its protocol error (S2) and exports the metrics; spans pair by the request's number, so requests whose calls interleave keep their own, and a tool's failure is the request's whose call it was."
+
+[[id]]
+id = "OB-16"
+level = "build"
+suite = "observability"
+statement = "The host records the gaps a request's _meta carries under foundation.uor/prism-gaps (prism/gaps/1) as one INFO log record each in the request's trace, with the kind, construct, code, version and count of the gap and the install ID of the batch; a gap is kept only when every field is in its closed grammar, which admits no digit outside a diagnostic code or a version, a gap that is not one is dropped with every field of it, and a batch whose schema or install ID is not one is dropped whole."
+
+[[id]]
+id = "OB-17"
+level = "build"
+suite = "observability"
+statement = "The tool outcome (S1) and the verify duration and outcome (S4) carry the profile of the draft and the code of the first error of the result as labels: a code is a LexLean or SDK diagnostic code (LL and a letter, or PP, and four digits), none when the result has no error, and other for a text that is not a code, so no result text reaches a label."
+
+[[id]]
+id = "OB-18"
+level = "build"
+suite = "observability"
+statement = "deploy/demand.py reads the gateway's OTLP/JSON lines and ranks the gap records by fingerprint, by distinct installs, times recorded and whether the gap blocks a build, scored installs x times x 2 when it blocks, and lists the failed tool outcomes of S1 by profile and code at the largest value of each cumulative series; a value outside the gateway's grammar is not counted, and issues are only planned unless --apply is given."
+
+[[id]]
+id = "PF-01"
+level = "build"
+suite = "profiles"
+statement = "The profile identity is Identity.profileId over the profile files and the domain tag is the issue's: the 22 octets of the tag lexlean-mcp-profile-v1 are the profile domain that Identity frames first, and the identity of a project is the SHA-256 of the framed domain, the sorted (path, bytes) rows of the files outside the source roots, the review records and the toolchain."
+
+[[id]]
+id = "PF-02"
+level = "build"
+suite = "profiles"
+statement = "A path is under a source root exactly when it is the root, one separator and more: roots match whole components, so src/Main.lex.tex and src/deep/Other.lex.tex are under the root src, while srcs/Main.lex.tex, the path src itself and lexlean.toml are not."
+
+[[id]]
+id = "PF-03"
+level = "build"
+suite = "profiles"
+statement = "Changing the bytes of any profile file, one of lexlean.toml, lexlean.lock, a file of a local lexicon package or an artifact_source file, renaming a profile file, adding one and removing one each give another profile ID, as do a file under a directory that only looks like a source root and a file named like the root."
+
+[[id]]
+id = "PF-04"
+level = "build"
+suite = "profiles"
+statement = "A file under a source root is not a profile file: the profile file set drops it, and for every other file list, review list and toolchain the profile ID with that file equals the profile ID without it."
+
+[[id]]
+id = "PF-05"
+level = "build"
+suite = "profiles"
+statement = "The order of the rows does not change the profile ID: four reorderings of the four profile files, one of them with a source file added, give the ID of the original order, and a repeated path is refused with DuplicatePath."
+
+[[id]]
+id = "PF-06"
+level = "build"
+suite = "profiles"
+statement = "A profile has one language: a package of the profile's language is admitted and a package of another language is refused with LLC0103, for each of the nine pairs of the languages 1.0, 1.1 and 1.2 that the owner values admit; the first refusal of a package list is the answer, and the code is the one the pinned LexLean returns for a lexicon whose language does not match the project's."
+
+[[id]]
+id = "PF-07"
+level = "some-true"
+suite = "profiles"
+statement = "The Atlas lexicon lexlean.uor.atlas@1.0.0 of the pinned LexLean is language 1.0 and holds 293 entry files with distinct ids, each a document denotation into the module Atlas, and the project examples/uor-atlas holds 86 source modules, all core modules, 80 at the top and 6 under Prelude, that include the module Atlas; the model's package, version, language, counts, entry ids and module names equal that copy."
+
+[[id]]
+id = "PF-08"
+level = "build"
+suite = "profiles"
+statement = "An Atlas profile serves all 293 entries: every entry denotes the module Atlas, the module Atlas is among the 86 modules of the profile, and the number of served entries is 293; without the module Atlas no entry is served, an entry into a module the profile lacks is not served, and the owner values give the uor-atlas profile the language 1.0, so a package of language 1.2 is refused with LLC0103."
+
+[[id]]
+id = "PF-09"
+level = "build"
+suite = "profiles"
+statement = "Each law of the profile model rejects its planted defect: a root that matches a prefix instead of a whole component, a profile file set that keeps source files, a serve check that counts an entry into a missing module and a language rule that admits another language each fail lexlean verify; PROFILES.md records the command, the diagnostic and the restore of each."
+
+[[id]]
+id = "GW-01"
+level = "build"
+suite = "gateway"
+statement = "The gateway declares the ten effects of src/Effects.lex.tex, in order, followed by one frame effect: the host protocol of gateway/src/Application.lex.tex lists the names E1 to E10 that Effects.lex.tex declares at the tags 0 to 9 and then rate.calls at the tag 10, which no core can request, a test holds the first ten equal to the model and names the eleventh, and the declared request of store.get ends with the U32 field view and that of store.put with the U32 field form, the closed fields of EF-09, on the effects they extend and on no other."
+
+[[id]]
+id = "GW-02"
+level = "build"
+suite = "gateway"
+statement = "Each effect of the gateway has a typed request, a typed result and a closed list of failures in PrismPM's field kinds, as GATEWAY.md tabulates them: an engine error travels in the result's class and result fields, the refusal of a module by lexlean::sdk travels in the class and the content or rendered field of store.get and store.put, a host fault is one of the declared failures (store.get adds view-unknown and store.put adds form-unknown), and no field or failure is declared that the table does not name."
+
+[[id]]
+id = "GW-03"
+level = "build"
+suite = "gateway"
+statement = "The core of the gateway is one LexLean production root, LexLeanMcpGateway.Gateway.gatewayRun, over the sources of UOR-Foundation/MCP at the commit of .github/mcp.rev (the provider effects of MCP#39) and the tool layer, whose functions take the arguments and the effect outcomes of the turn and return a typed outcome: gateway/lexlean.toml has those two source roots, the root declares only the allocation and overflow effects, and the committed export request names the root and its package."
+
+[[id]]
+id = "GW-04"
+level = "build"
+suite = "gateway"
+statement = "Every effect is exercised by an acceptance vector of the gateway: the transcripts of the declaration request each of E1 to E10, each from a vector whose tool call is one of gateway/vectors/exchanges.json, and the vectors that request no effect are the invalid, unknown and listing calls."
+
+[[id]]
+id = "GW-05"
+level = "build"
+suite = "gateway"
+statement = "No effect outside E1 to E10 can be encoded by the core, and no value outside their closed fields: the model's decoder refuses the tag of the frame effect and every other tag past the set, the generated tables mark exactly the tags 0 to 9 as the core's (the Request sum decodes eleven tags and refuses every other with an undeclared effect), and negative tests of the binding crate assert the tag 10 is not the core's, the first and the largest tag past the eleven are refused, and a view of store.get or a form of store.put outside the model's sets is the typed failure view-unknown or form-unknown, reads and stores nothing and does not reach lexlean::sdk."
+
+[[id]]
+id = "GW-06"
+level = "build"
+suite = "gateway"
+statement = "Tool names and MCP method names occur nowhere in host adapter source (Q6): the names of the tools of gateway/src and the methods of the MCP sources at the pin do not occur in gateway/bindings, and, in the gateway job, not in the generated host-api and host crates either, except the one method the application declares as the counted value of its frame section, which the generated serving surface carries."
+
+[[id]]
+id = "GW-07"
+level = "build"
+suite = "gateway"
+statement = "The binding implements each of the ten host effects with a real effect and holds no dispatch: the store on the filesystem with refused keys, the four Engine calls, the verifier process of a task, the lexicon and the attestation reads, each with a test of its success and of each failure it declares."
+
+[[id]]
+id = "GW-08"
+level = "build"
+suite = "gateway"
+statement = "prismpm build and prismpm verify accept the gateway: the build produces the core and the two host packages, the core package equals the committed export, and verify replays every vector through the binding and exercises all ten effects; GATEWAY.md records each planted defect, the failing command and the diagnostic."
+
+[[id]]
+id = "GW-09"
+level = "build"
+suite = "gateway"
+statement = "The gateway builds without a published crate: gateway/registry.sh assembles a directory source for the gateway workspace from the pinned commits with cargo package, records the SHA-256 of each package it makes and compares it with a fresh package, no manifest has a path or Git dependency, deny.toml admits crates.io only, and CI.md states the release step that removes the replacement."
+
+[[id]]
+id = "GW-10"
+level = "build"
+suite = "gateway"
+statement = "The rate counter is a frame effect and not a constant: the declaration has the effect rate.calls (request: counted, result: calls), the serving frame section tool_calls takes the field calls of its result, the adapter and not the core requests it once for every request that reaches the core, EFFECTS.md records that it is outside the ten effects the core can encode, and a test holds that the model's decoder refuses its tag."
+
+[[id]]
+id = "GW-11"
+level = "build"
+suite = "gateway"
+statement = "The MCP modules laid out under gateway/mcp are those of the pin: every laid-out source file and lexicon file equals the file of UOR-Foundation/MCP at .github/mcp.rev byte for byte, and the lexicon package mcp.core has in gateway/lexlean.lock the tree hash that MCP's lexlean.lock at the pin records for it, which restates AC-03 for a gateway that cannot carry the fixture core's digest."
+
+[[id]]
+id = "TL-01"
+level = "build"
+suite = "tools"
+statement = "The tools of F4 to F7 declare one schema each: lexlean_check, lexlean_snapshot, lexlean_format and lexlean_build take project (a non-empty string), files (strings) and all (a boolean), lexlean_format also check_only, and no other member; each declares an outputSchema, the lexlean/command-result/1 object for check, format and build and an object with a spec for snapshot; tools/list through the production core shows exactly these, and a call whose arguments break the schema is refused by the core as an Invalid arguments error result before any effect is asked for, while a call the schema admits and the tool cannot make (all together with files, a file name with a line feed) is the protocol error invalid params, and neither is ever an answer of the Engine."
+
+[[id]]
+id = "TL-02"
+level = "build"
+suite = "tools"
+statement = "An answer of the Engine is a tool result and never a protocol error: class 0 gives a result without isError whose structuredContent is the canonical command result, classes 1, 2 and 4 give isError true with the command result of the failure, the text block is the same JSON, a host failure (project-refused, engine-unavailable) gives isError true with its failure name, and bytes that are not a command result or whose exit_code differs from the class are a typed internal refusal of the core."
+
+[[id]]
+id = "TL-03"
+level = "build"
+suite = "tools"
+statement = "AC-07: for every check fixture that issue #10 puts in F4 and for the build fixture of F7 in tests/negative of the LexLean commit of gateway/mcp/lexlean.rev, lexlean_check and lexlean_build give what lexlean --diagnostic-format json check and build give for the same project: the same exit code and class, the same diagnostics, the same bytes in the text block, and the same files in the project afterwards; the test runs the CLI and the tool, and the fixtures it runs are the F4 and F7 rows of the register plus the names the register lacks."
+
+[[id]]
+id = "TL-04"
+level = "build"
+suite = "tools"
+statement = "lexlean_snapshot on the same fixtures agrees with the CLI: a refused project gives the command result that lexlean check gives with command snapshot, an accepted one gives a semantic snapshot whose source_id and semantic_id are those lexlean check prints, and the bytes of the result are the canonical bytes of the Engine's snapshot."
+
+[[id]]
+id = "TL-05"
+level = "build"
+suite = "tools"
+statement = "lexlean_format agrees with lexlean fmt: on the same fixtures check_only true gives the result of lexlean fmt --check and writes nothing, and check_only false gives the result of lexlean fmt and leaves the project with the same files, byte for byte."
+
+[[id]]
+id = "TL-06"
+level = "build"
+suite = "tools"
+statement = "AC-04: each project of examples/ of the LexLean commit of gateway/mcp/lexlean.rev, with its configuration, lock, local packages and artifact sources, builds through lexlean_build to the tree of its expected/ directory byte for byte (the process-bound files by presence), and the build is the one lexlean build makes."
+
+[[id]]
+id = "TL-07"
+level = "build"
+suite = "tools"
+statement = "AC-08: a draft with an atom outside the profile gives, through lexlean_check, an isError result with the diagnostic LLL1004 and its span (path, byte range, line and column), the same as the CLI gives."
+
+[[id]]
+id = "TL-08"
+level = "build"
+suite = "tools"
+statement = "Q4: lexlean_check, lexlean_snapshot, lexlean_format and lexlean_build start no child process: the host process accounting (the waited-for children of /proc/self/stat and the live children of every thread) does not move across a call of each, in a test binary in which nothing else spawns, and the same instrument sees a child that a control spawns."
+
+[[id]]
+id = "TL-09"
+level = "build"
+suite = "tools"
+statement = "Each gate of the tools rejects its planted defect: a class mapped to the wrong exit code, a diagnostic dropped from a result, and a format whose bytes differ from the CLI's; TOOLS.md records the command, the diagnostic and the restore of each."
+
+[[id]]
+id = "GW-12"
+level = "build"
+suite = "gateway"
+statement = "The gateway passes the pinned server conformance suite of UOR-Foundation/MCP with its own exact waiting list (AC-03 part b): the gateway job serves the built gateway-host on loopback and runs the server-suite.mjs and the schema-oracle.mjs of the MCP checkout at .github/mcp.rev (reused, never copied) over it, against the suite commit that MCP pins; gateway/waiting.json names every scenario that does not pass, each with the lexlean-mcp issue or pull request that would deliver it, and the job passes only when the failing scenarios equal that list (an unlisted failure, a stale entry and an entry without an issue each fail it); the lifecycle, transport, header, DNS-rebinding, caching and schema scenarios are not listed and must pass, and no fixture tool is added to the catalogue; GATEWAY-CONFORMANCE.md records the run per scenario with the reason for every waiting entry and the planted defects; a test that needs node or the installed suite is ignored in the workspace gate and the job runs it with --ignored and a count check (the pattern of MCP CF-08)."
+
+[[id]]
+id = "TL-10"
+level = "build"
+suite = "tools"
+statement = "lexlean_explain (F11) is declared with one input, code (a string, any string), no other member, and an outputSchema that is the lexlean/command-result/1 object with command explain; tools/list through the production core shows it; a call to it asks the host for no effect, because an explanation is a pure function of the code that is compiled into the core, so src/Effects.lex.tex and the set E1 to E10 do not change; and a call that breaks the schema is refused by the core as an Invalid arguments error result before the tool runs."
+
+[[id]]
+id = "TL-11"
+level = "build"
+suite = "tools"
+statement = "The explanations compiled into the core are the rendering of the registry: gateway/src/Explain.lex.tex is what gateway/explain/generate.py renders from model/errors.toml of the LexLean commit of gateway/mcp/lexlean.rev, with one entry for every registered code and none other, the gateway job fails when the committed module is not that rendering, and the tool layer holds no explanation text of its own."
+
+[[id]]
+id = "TL-12"
+level = "build"
+suite = "tools"
+statement = "For every code that the registry of the LexLean commit of gateway/mcp/lexlean.rev registers, lexlean_explain gives what lexlean --diagnostic-format json explain gives: a result without isError whose text is the CLI's standard output byte for byte and whose structuredContent is its parse; and for every string the registry does not register (the empty string, a code in another case, quotes, backslashes, control characters, non-ASCII, a code that begins with a dash, which the CLI reads after --) it gives the CLI's refusal: isError true, exit_code 2, the diagnostic LLC0001 that quotes the string, the same bytes; the codes are read from the registry and not typed, and their count is asserted."
+
+[[id]]
+id = "TL-13"
+level = "build"
+suite = "tools"
+statement = "Q8, the running clause: every diagnostic code that appears in the result of lexlean_check or lexlean_build on the fixtures of TL-03 resolves through lexlean_explain to the entry the CLI prints for it, and the test counts the distinct codes it resolved."
+
+[[id]]
+id = "TL-14"
+level = "build"
+suite = "tools"
+statement = "Each gate of lexlean_explain rejects its planted defect: a wrong byte in an explanation, an unregistered code answered as registered, and an unknown code quoted with an escape that differs from the CLI's; TOOLS.md records the command, the diagnostic and the restore of each."
+
+[[id]]
+id = "TL-15"
+level = "build"
+suite = "tools"
+statement = "Q2, the running clause: each of the nine in-scope functions of crates/quality-map/map.toml is reached by a tool that tools/list of the production core shows and that runs, lexlean_check, lexlean_snapshot, lexlean_format, lexlean_build and lexlean_verify for the Engine calls, and lexlean_draft_assemble and lexlean_draft_read for sdk::assemble, sdk::write_module, sdk::read_module and sdk::declaration_spans, whose results equal what those functions give on the same text."
+
+[[id]]
+id = "TL-16"
+level = "build"
+suite = "tools"
+statement = "Every result of a tool that lists an output schema validates against it (R7): lexlean_check, lexlean_snapshot, lexlean_format, lexlean_build and lexlean_explain are called for a success, a refused selection (class 2) and a project over a limit (class 4), the structured content of each result is judged by a validator of the test that is independent of the core, a tool that lists an output schema and has no call fails the test, and the validator rejects a required member removed, an integer given as a string, a constant that differs, a member the schema does not list, a value that is not an array and a diagnostic without its message."
+
+[[id]]
+id = "TL-17"
+level = "build"
+suite = "tools"
+statement = "lexlean_format on the handle of a draft keeps what the formatter wrote (issue #91): a draft is named by its content, so the formatted files of the draft are stored as a new draft of the same profile and paths, named as lexlean_draft_write names the same files, and the command result of fmt carries its handle as the member draft (which the output schema lists); a draft that is already canonical is its own result and nothing is written, the draft that was formatted is unchanged, check_only and a refused draft make none, and a directory project is formatted in place and names none."
+
+[[id]]
+id = "GW-13"
+level = "build"
+suite = "gateway"
+statement = "The adapter refuses a foreign Origin by itself, independently of the core's own check: over a real socket the generated served adapter answers each origin of a pinned foreign corpus with 403 and the body OriginForbidden, which is the adapter's word and not the core's, and the core is never called; a request with an allowed origin reaches the core; the declaration's origins are exactly http and https over localhost, 127.0.0.1 and [::1] with any port; and GATEWAY.md records the planted widened allow-list, the failing command and the diagnostic."
+
+[[id]]
+id = "DR-01"
+level = "build"
+suite = "drafts"
+statement = "The draft identity of the core is Identity.draftId: the SHA-256 of the framed preimage of the domain lexlean-mcp-draft-v1, the 32 octets of the profile ID and the (path, bytes) rows sorted by path; the core's encoder reproduces the model's draftPreimageVector and draftIdVector byte for byte, and the rows of a draft in any order give the same identity."
+
+[[id]]
+id = "DR-02"
+level = "build"
+suite = "drafts"
+statement = "The identity of a draft depends on its profile and on every path and byte: the same files under two profile IDs, a file whose bytes differ by one and a renamed file each give another identity, and the handle of a draft is its profile name and its identity, so a draft written twice is the same key of the drafts area."
+
+[[id]]
+id = "DR-03"
+level = "build"
+suite = "drafts"
+statement = "Path admission in lexlean_draft_write is the exported admission: a path with a .. component, a path that is not .lex.tex, a path that is not NFC, an absolute, empty, dot or empty-component path and a path outside the source roots are each refused with the constructor of Refusal named for it, before store.put and before any Engine call, and the only effect the call asks for is the lexicon.read of the profile record."
+
+[[id]]
+id = "DR-04"
+level = "build"
+suite = "drafts"
+statement = "A draft is within draft.max_files 256 and draft.max_bytes 8388608 and has no repeated path: a draft at both limits is written, and one file more, one byte more and a repeated path are refused with TooManyFiles, TooManyBytes and DuplicatePath."
+
+[[id]]
+id = "DR-05"
+level = "build"
+suite = "drafts"
+statement = "lexlean_draft_write stores the preimage as the one key <profile>/<identity> of the drafts area, and lexlean_draft_read returns the text of a file of the draft, or the paths and sizes of its files, after checking that the SHA-256 of the stored bytes is the identity of the handle: an unknown draft or a handle that is not <profile>/<64 lower case hexadecimal digits>, a path the draft lacks and a stored draft whose bytes changed or are not a preimage are refused with DraftUnknown, PathUnknown and DraftCorrupt."
+
+[[id]]
+id = "DR-06"
+level = "build"
+suite = "drafts"
+statement = "The profile record is read by the first effect of a write: it holds the 64 lower case hexadecimal digits of the profile ID and one source root to a line; an unknown profile is the host failure profile-unknown, and a profile without a record, or a record that is short, long, not lower case hexadecimal, without a root or with a root that is not a relative path of whole components, is refused as ProfileRecordMalformed, with no store.put."
+
+[[id]]
+id = "DR-07"
+level = "build"
+suite = "drafts"
+statement = "Materialization copies: an Engine tool whose project is the handle of a draft runs on a directory of the builds area that holds the files of the profile bundle and of the draft as regular files of their own and links nothing, a file of the draft replaces the file of the bundle at its path, so a draft can edit the profile's entrypoint, the result equals the result of the same tool on a directory project holding the same files, and a handle whose draft or profile is absent is the host failure project-refused. An Engine tool or a verification of a draft that names no files selects the draft's own files, not the entrypoints of the profile's lexlean.toml, so its command result and its record name the draft's modules and their imports and no other module of the bundle; explicit files and all select what they select on any project, and a draft of no files is the profile unchanged and keeps its entrypoints."
+
+[[id]]
+id = "DR-08"
+level = "build"
+suite = "drafts"
+statement = "A profile bundle that contains a symbolic link is refused, wherever the link lies (a file, a directory, a dangling link, below a subdirectory) and whatever it points at, as the host failure project-refused, before the Engine is called, and no byte is read through the link."
+
+[[id]]
+id = "DR-09"
+level = "build"
+suite = "drafts"
+statement = "The draft tools are three, all within E1 to E10: lexlean_draft_write asks lexicon.read and then store.put, lexlean_draft_read asks one store.get, and lexlean_draft_assemble asks lexicon.read, a store.get of the base draft when it names one, a store.put whose form renders the module and a store.put of the draft; each has a closed input schema, the set of effects is the model's ten, and the exchange budget of the gateway is the four that assemble needs."
+
+[[id]]
+id = "DR-10"
+level = "build"
+suite = "drafts"
+statement = "Every refusal of the draft tools is typed and has a negative test: ten constructors of Admission.Refusal, ProfileRecordMalformed, DraftUnknown, PathUnknown and DraftCorrupt are each the refusal of one test, the eleventh constructor NotUtf8 is reached only by octets that the JSON reader refuses before any tool runs, which a test shows (the constructor itself is DL-03's), and the host failures profile-unknown, key-refused and project-refused are each the failure of one."
+
+[[id]]
+id = "DR-11"
+level = "build"
+suite = "drafts"
+statement = "Each gate of the draft tools rejects its planted defect: a .. path admitted, a symbolic link followed in a profile bundle and a draft identity that ignores the profile; DRAFTS.md records the command, the diagnostic and the restore of each."
+
+[[id]]
+id = "DR-12"
+level = "build"
+suite = "drafts"
+statement = "lexlean_draft_read with the view data answers the module of a file of the draft as sdk::read_module reads it, and with the view spans the byte ranges of its declarations as sdk::declaration_spans gives them (null for a module written as data), each through one store.get whose view is 1 or 2 and whose path is the file; the text of the result is the JSON that the sdk function gave for the stored text of the file, and without a view the file is read as text through the view 0."
+
+[[id]]
+id = "DR-13"
+level = "build"
+suite = "drafts"
+statement = "lexlean_draft_assemble makes a new draft whose file at the path holds exactly the bytes that sdk::assemble returns for the header, the kind and the data given (a semantic, tooling or core module), or exactly the bytes that sdk::write_module returns for the text of that file in the base draft and the data given, rendered by the host through the form 1 or 2 of store.put; the other files of the base are kept, the draft is named by its identity over the bytes stored, and the Engine checks it."
+
+[[id]]
+id = "DR-14"
+level = "build"
+suite = "drafts"
+statement = "A prose document is stored and read as text and never reaches the sdk: lexlean_draft_write stores any .lex.tex text with the form 0, lexlean_draft_read without a view returns its bytes through a store.get of the view 0, a kind other than semantic, tooling and core is refused by the schema of lexlean_draft_assemble, and asking a prose document for the view data or spans is the typed refusal ModuleRefused."
+
+[[id]]
+id = "DR-15"
+level = "build"
+suite = "drafts"
+statement = "An unknown value of a closed field is a typed refusal with a negative test: a view of store.get outside 0 to 2 is the host failure view-unknown and a form of store.put outside 0 to 2 is form-unknown, each reads or stores nothing and does not reach the sdk, and a class outside 0 to 2 in an answer is the malformed outcome of the core; the refusal of a module by the sdk is ModuleRefused with its message, a rewrite of a path that the base lacks is PathUnknown, a base of another profile than the one named is ProfileMismatch, and each has a negative test."
+
+[[id]]
+id = "DR-16"
+level = "build"
+suite = "drafts"
+statement = "Each gate of the assemble work rejects its planted defect: an unknown view admitted, an assembled module whose bytes differ from those of sdk::write_module and a prose document sent through the sdk; DRAFTS.md records the command, the diagnostic and the restore of each."
+
+[[id]]
+id = "VO-01"
+level = "build"
+suite = "vocabulary"
+statement = "The profile ID that the host computes is Identity.profileId: the host's encoder reproduces the model's profilePreimageVector, profileIdVector and profileFramingReviewsVector byte for byte, gateway/vectors/generate.py computes the ID of the vectors' profile again in Python and the host agrees, and the toolchain of the preimage is the compiler-semantics ID and the Lean toolchain of the lock that lock --check has just accepted."
+
+[[id]]
+id = "VO-02"
+level = "build"
+suite = "vocabulary"
+statement = "Changing any file of a provisioned profile changes the profile ID the host records: a byte of lexlean.toml, of lexlean.lock, of a file of a local lexicon package or of an artifact_source file, a renamed profile file, an added one, a removed one and a review record each give another ID, while a file under a source root leaves it alone."
+
+[[id]]
+id = "VO-03"
+level = "build"
+suite = "vocabulary"
+statement = "The language rule of the gateway is the model's and not a second copy: gateway/src/ProfileLanguage.lex.tex holds PackageCheck, PackageDecl, languageMismatchCode, checkPackage and checkPackages byte for byte as src/Profiles.lex.tex declares them, the model carries them as executable, and a test compares the text of each declaration."
+
+[[id]]
+id = "VO-04"
+level = "build"
+suite = "vocabulary"
+statement = "A package of another language is refused with LLC0103 at every place it could enter: install refuses a project whose lexicon package has another language with the compiler's own LLC0103 and installs nothing, and a catalogue or a vocabulary that holds such a package is not served, lexlean_profiles lists the profile under refused with LLC0103 and not among profiles, lexlean_lexicon_search and the read of its resources are refused with LanguageMismatch and the code LLC0103, and none of its entries is returned."
+
+[[id]]
+id = "VO-05"
+level = "build"
+suite = "vocabulary"
+statement = "Provisioning is an operator command of the binding and not an effect: gateway-provision init and lock run lexlean init and lexlean lock in process, --allow-network is accepted by lock alone, install never writes the lock (a stale lock is the compiler's LLC0102 and a missing lock is refused), no tool of the gateway locks, initialises or installs, and the set of effects is still the model's ten."
+
+[[id]]
+id = "VO-06"
+level = "build"
+suite = "vocabulary"
+statement = "A package that enters from a path or from Git needs a review record before a profile is installed (K2, and the measurement of risk 2 that SECURITY.md executes): a record is four lines (lexlean-mcp-review-v1, package ID@VERSION, tree_sha256 and the digest, reviewer and a name), install refuses a locked path or Git package that no record names with ReviewMissing, a record that is not four such lines with ReviewMalformed, a record that names no locked package or another tree digest than the lock's with ReviewStale and a record given twice with ReviewDuplicate, a builtin package needs none, and the bytes of every record enter the profile ID and are stored as reviews/<SHA-256 of the record>."
+
+[[id]]
+id = "VO-07"
+level = "build"
+suite = "vocabulary"
+statement = "install lays out the profile as one rename into the profiles area and leaves the store as it was when it refuses: profiles/<name> holds the project as locked (not .git, .lake, or .lexlean but its Git package cache), the record profile, the derived vocabulary and the reviews, the catalogue index/profiles lists it, a name that is not a valid key segment is NameInvalid, a name already installed is ProfileExists, a project with a symbolic link is LinkInBundle, a top-level entry named profile, vocabulary or reviews is ReservedEntry, a project with source packages is SourcePackagesUnsupported, and materialization (DR-07) copies the bundle without the record, the vocabulary and the reviews."
+
+[[id]]
+id = "VO-08"
+level = "build"
+suite = "vocabulary"
+statement = "The vocabulary is the entries of the packages that the compiler resolved for the project, as lexlean::lock::resolve_packages loads them: the document lists each locked lexicon package with its version, its language and its number of entries, and the entries in package and local ID order each with its package, version, category, frame, arity, denotation and forms, an entry that denotes a module the source roots of the profile lack is left out, and a vocabulary over 1 MiB (the bound of lexicon.read) is VocabularyTooLarge."
+
+[[id]]
+id = "VO-09"
+level = "build"
+suite = "vocabulary"
+statement = "lexlean_profiles takes an optional profile and asks one store.get of the key profiles of the index area: it answers every installed profile with its name, ID, language, source roots and packages (package, version, language, entries), a named profile that is not installed is ProfileUnknown, a catalogue that is not the layout is CatalogueMalformed, a profile whose packages are not all of its language is under refused with the code LLC0103, an absent catalogue is no profile, and the input schema is closed."
+
+[[id]]
+id = "VO-10"
+level = "build"
+suite = "vocabulary"
+statement = "lexlean_lexicon_search takes a profile, an optional query (matched against the entry ID and the spelling of every form without regard to ASCII case), an optional package, an offset and a limit of at most 100, asks one lexicon.read of the entry vocabulary and answers total, offset and the entries of the page in vocabulary order; an unknown profile is the host failure profile-unknown, a profile without a vocabulary is VocabularyMissing, a vocabulary that is not the layout is VocabularyMalformed, and the input schema is closed."
+
+[[id]]
+id = "VO-11"
+level = "build"
+suite = "vocabulary"
+statement = "The resource template lexlean://profiles/{profile}/lexicon/{package}@{version} is served with cacheScope public and the owner's cache.ttl_ms: resources/templates/list answers it with no effect, resources/list answers one resource for every package of every installed profile with one store.get, and resources/read of a URI of the template asks one lexicon.read of the vocabulary and answers the entries of that package as application/json text; a URI that is not of the template, a profile that is not installed and a package or version the profile lacks are the protocol error -32602 with the URI, and a package of another language is refused as in VO-04."
+
+[[id]]
+id = "VO-12"
+level = "build"
+suite = "vocabulary"
+statement = "completion/complete of the reference ref/resource of the template completes the argument profile from the installed profiles and the argument package from the packages of the profile that context.arguments.profile names (from all installed profiles when it names none), by prefix and at most 100 values with total and hasMore as MCP's Resources.completionOf computes them; another reference, another argument name and a profile that is not installed in the context are the protocol error -32602 or no value as stated by the tests, and the call asks one store.get."
+
+[[id]]
+id = "VO-13"
+level = "build"
+suite = "vocabulary"
+statement = "The capabilities the gateway declares are those it serves and no others: server/discover declares tools, resources and completions, a method of each is answered, prompts and the tasks methods are not declared and are answered as before, gateway/waiting.json names exactly the scenarios of MCP's server suite that still fail with a reason that is true of this gateway, and GATEWAY-CONFORMANCE.md is that table."
+
+[[id]]
+id = "VO-14"
+level = "build"
+suite = "vocabulary"
+statement = "An Atlas profile serves all 293 entries through the tools and the resource template: the project examples/uor-atlas of the pinned LexLean installs as a profile of language 1.0 with its 86 core modules in its source root, lexlean_profiles lists lexlean.uor.atlas 1.0.0 with 293 entries, lexlean_lexicon_search pages through exactly the 293 entry IDs of the model's atlasEntries, and resources/read of the Atlas package returns the same 293 entries; a profile without the module Atlas serves none of them."
+
+[[id]]
+id = "VO-15"
+level = "build"
+suite = "vocabulary"
+statement = "Every refusal of provisioning and of the vocabulary tools is typed and has a negative test: the constructors of provision::Refusal (NameInvalid, ProfileExists, ProjectUnreadable, Compiler, LinkInBundle, ReservedEntry, SourcePackagesUnsupported, ReviewMissing, ReviewMalformed, ReviewStale, ReviewDuplicate, VocabularyTooLarge, IdentityRefused, StoreUnwritable), the tool refusals ProfileUnknown, CatalogueMalformed, VocabularyMissing, VocabularyMalformed and LanguageMismatch, the host failures profile-unknown and key-refused of lexicon.read, the invalid arguments of the two tools, and the protocol error -32602 of a resource that is not found and of a completion that is not served."
+
+[[id]]
+id = "VO-16"
+level = "build"
+suite = "vocabulary"
+statement = "Each gate of the profile work rejects its planted defect: a profile file excluded from the identity, a mixed-language package admitted, an Atlas entry missing from the served lexicon, a capability declared that is not served, a profile installed without a review record and a reserved entry copied into a project; PROFILES.md records the command, the diagnostic and the restore of each."
+
+[[id]]
+id = "VO-17"
+level = "build"
+suite = "vocabulary"
+statement = "lexlean_lexicon_read reads the served vocabulary of a profile by the ID that lexlean_lexicon_search gives an entry (issue #92): the ID alone answers every entry of that ID, and the package, as the argument package or as package::id, the one entry of that package, each as search gives it; an ID that names no entry is found false with no entries, not an error, and the refusals are those of search (profile-unknown, VocabularyMissing, VocabularyMalformed, LanguageMismatch LLC0103); the tool asks one lexicon.read of the entry vocabulary and its schema is closed."
+
+[[id]]
+id = "SG-01"
+level = "build"
+suite = "signing"
+statement = "The signer writes the DSSE envelope of a verification: the payload type is application/vnd.in-toto+json, the payload is the base64 of an in-toto Statement v1 whose one subject is attestation.json with the SHA-256 of the bytes the signer was given and whose predicate type is https://uor.foundation/lexlean-mcp/verification/v1 with the predicate the caller supplied, and there is one signature, whose keyid is the SHA-256 in hexadecimal of the public key and whose sig is the Ed25519 signature over PAE(payloadType, payload)."
+
+[[id]]
+id = "SG-02"
+level = "build"
+suite = "signing"
+statement = "The primitives are the standards': PAE reproduces the example of the DSSE protocol (DSSEv1 29 http://example.com/HelloWorld 11 hello world), the Ed25519 key that the signer derives from the seed of RFC 8032 section 7.1 test 1 has that test's public key and signs that test's empty message with that test's signature, and two envelopes made from equal inputs are equal to the byte because Ed25519 is deterministic."
+
+[[id]]
+id = "SG-03"
+level = "build"
+suite = "signing"
+statement = "validate accepts the envelope the signer wrote, given a key history that holds its key and the bytes of the subject, and returns the statement: it checks the signature with the key the history names by the keyid (strict verification), the payload type, the statement type, the predicate type and that the subject digest is the SHA-256 of the bytes it was given."
+
+[[id]]
+id = "SG-04"
+level = "build"
+suite = "signing"
+statement = "Every refusal of an envelope is typed and has a negative test: the constructors of EnvelopeError (Malformed, PayloadType, Payload, Statement, NoSignature, UnknownKey, BadSignature, KeyRevoked, SubjectMismatch) are each reached by a planted envelope --- not JSON, a payload type changed, a payload that is not base64, a statement of another type or predicate, no signatures, a keyid the history lacks, a flipped signature byte or payload byte, a revoked key and a subject of other bytes --- and none of them is accepted."
+
+[[id]]
+id = "SG-05"
+level = "build"
+suite = "signing"
+statement = "The key history is appended by the signer and read back: the first signature with a key adds {keyid, algorithm Ed25519, public_key, not_before}, further signatures with it add nothing, a second key adds its own entry and the envelopes of the first still validate (rotation), revoke sets revoked_at so that the envelopes of that key fail with KeyRevoked while those of the other key still validate and the revoked key itself signs nothing (SignError::KeyRevoked), and a history that is not a list of well-formed entries is refused with HistoryError::Malformed."
+
+[[id]]
+id = "SG-06"
+level = "build"
+suite = "signing"
+statement = "The key is a file secret: Signer::load reads 64 hexadecimal digits, with surrounding whitespace allowed, as the Ed25519 seed; a missing file is KeyError::Missing, an unreadable one KeyError::Unreadable and a file of any other content KeyError::Malformed; and neither the seed nor any part of it appears in the Debug output of the signer or of a KeyError, in an envelope or in the history."
+
+[[id]]
+id = "SG-07"
+level = "build"
+suite = "signing"
+statement = "A signature that cannot be recorded is not returned: when the history cannot be written, sign returns SignError::History and no envelope; the history is written to a temporary file and renamed over the old one, so a reader sees the old list or the new one and no partial list, and no temporary file is left after a success."
+
+[[id]]
+id = "SG-08"
+level = "build"
+suite = "signing"
+statement = "Each gate of the signer rejects its planted defect: the lengths of PAE swapped, the keyid taken from the seed instead of the public key, the digest of the subject not checked, a revoked key accepted, and the history not appended on the first use of a key; SIGNING.md records the command, the diagnostic and the restore of each."
+
+[[id]]
+id = "SG-09"
+level = "build"
+suite = "signing"
+statement = "A verification is not started without a signer whose key loads: the host reads the socket of the signer from LEXLEAN_MCP_SIGNER (an empty value is no path), reads the key history from the keys area of the store, and verify.start fails with verifier-unavailable, starts no task, runs no verification and leaves nothing in the builds area when no signer is configured, when none answers at the socket and when the key file of the signer is missing, unreadable or malformed, while a project that is not one is refused as project-refused whatever the state of the key."
+
+[[id]]
+id = "SG-10"
+level = "build"
+suite = "signing"
+statement = "A verification that ends verified leaves a record that is a signed envelope: verifications/<attestation ID>.json is the DSSE envelope, verifications/<attestation ID>/attestation.json is the attestation.json of the verified directory byte for byte, the envelope validates against keys/history with those bytes, its predicate carries the attestation, build, source and semantic IDs, the status verified, the modules and the SHA-256 of each source file, and the result of the task names the key."
+
+[[id]]
+id = "SG-11"
+level = "build"
+suite = "signing"
+statement = "attestation.lookup returns the signed envelope: by attestation ID and by the SHA-256 of a source file the verification covered, the lookup of a concluded verification returns exactly the bytes of the envelope in the store, and those bytes validate against keys/history and the stored attestation.json."
+
+[[id]]
+id = "SG-12"
+level = "build"
+suite = "signing"
+statement = "A verification that cannot be signed leaves no record: when the key's history cannot be written, or the attestation.json of the verified directory cannot be read, the task ends failed with class 5, and the store holds no envelope, no attestation.json and no index entry for it; a verification that failed leaves none either."
+
+[[id]]
+id = "SG-13"
+level = "build"
+suite = "signing"
+statement = "Each gate of the signed record rejects its planted defect: verify.start accepting a verification without a key, the failure to sign ignored and an unsigned record written, the envelope stored without its attestation.json, the predicate without the digests of the source files, and the lookup answering the unsigned record again; SIGNING.md records the command, the diagnostic and the restore of each."
+
+[[id]]
+id = "SG-14"
+level = "build"
+suite = "signing"
+statement = "A verified record keeps the evidence its attestation.json binds: below verifications/<attestation ID>/ the store holds build-manifest.json, the manifest whose SHA-256 attestation.json names as build_manifest, each output of kind tex that the manifest names (the canonical LaTeX of a module) at its path, and each input of kind source at sources/<its path>, every file byte for byte with the digest the manifest gives, written after attestation.json and before the envelope; a real verification of the tiny project leaves such a record."
+
+[[id]]
+id = "SG-15"
+level = "build"
+suite = "signing"
+statement = "A verification whose evidence cannot be kept whole leaves no record: when the build manifest is missing or is not the one attestation.json names, attestation.json names no manifest, a rendering or a source file is missing or differs from the digest the manifest gives, the manifest names no rendering or no source, or a path the manifest names is not a key of the store, the task ends failed with class 5 and the store holds no envelope, no attestation.json, no evidence, no index entry and no key entry for it."
+
+[[id]]
+id = "SG-16"
+level = "build"
+suite = "signing"
+statement = "The signer is a program of its own and the only holder of the key: gateway-signer reads the key file from LEXLEAN_MCP_SIGNING_KEY_FILE at each request and answers on the Unix socket LEXLEAN_MCP_SIGNER with mode 0600, it writes the key history below LEXLEAN_MCP_STORE, the crate that holds it links no compiler and no generated package, and the host has no configuration for a key, loads none and links no signature library outside its tests, so that a key named in the environment of the host signs nothing."
+
+[[id]]
+id = "SG-17"
+level = "build"
+suite = "signing"
+statement = "An envelope made through the socket is the envelope the signer makes: its bytes equal those of the signer with the same key, subject and predicate, it validates against the history the program wrote, and a key file put right or rotated while the program runs is used at the next request without a restart."
+
+[[id]]
+id = "SG-18"
+level = "build"
+suite = "signing"
+statement = "Every failure of the signer service is typed and has a negative test: each refusal travels by its name and comes back as the same SignError, a request that is not one or is over MAX_REQUEST_BYTES is RequestRefused, no answer at the socket and an answer that is not one are Unavailable, a verification whose signer is lost before it concludes leaves no record, and each constructor of StartError stops the program with exit status 2 and a message that holds nothing of the key."
+
+[[id]]
+id = "SG-19"
+level = "build"
+suite = "signing"
+statement = "Each gate of the signer service rejects its planted defect: the host loading the key itself, the socket left open to other users, the key cached at the start of the program, a refusal name that comes back as another error, and the bound on a request removed; SIGNING.md records the command, the diagnostic and the restore of each."
+
+[[id]]
+id = "EH-01"
+level = "build"
+suite = "engine-host"
+statement = "The engine host is a program of its own and the only maker of the four Engine calls: gateway-engine-host answers on the Unix socket LEXLEAN_MCP_ENGINE with mode 0600 for the store LEXLEAN_MCP_STORE, the crate that holds it links no generated package, no host and no signer, and the host makes those calls through that socket alone, so a host without one answers engine-unavailable."
+
+[[id]]
+id = "EH-02"
+level = "build"
+suite = "engine-host"
+statement = "An answer through the socket is the answer of the Engine: for check, snapshot, format, format with check_only and build, and for each selection, the class and the bytes of the result equal those of the Engine on an equal project, and a refusal of the Engine is an answer with its class."
+
+[[id]]
+id = "EH-03"
+level = "build"
+suite = "engine-host"
+statement = "Every failure of the engine host is typed and has a negative test: each refusal and each call travels by its name, a directory that is not below the store after links are followed is refused, a request that is not one or is over MAX_REQUEST_BYTES is refused and the next is served, no answer at the socket, a service lost before it answers and an answer that is not one are Unavailable, a host whose engine host has gone answers engine-unavailable and judges the project first, and each constructor of StartError stops the program."
+
+[[id]]
+id = "EH-04"
+level = "build"
+suite = "engine-host"
+statement = "Each gate of the engine host rejects its planted defect: the socket left open to other users, a directory outside the store admitted, a result changed on its way through the socket, a refusal name that comes back as another, the bound on a request removed, a class that is not an answer accepted, and the host making an Engine call itself; ENGINE-HOST.md records the command, the diagnostic and the restore of each."
+
+[[id]]
+id = "MC-01"
+level = "build"
+suite = "model-check"
+statement = "The root is a PrismPM project over the root model and just vv runs prismpm check: prismpm.toml names lexlean.toml, the recipe vv depends on model-check and model-check is prismpm check, so a model the check refuses does not pass the acceptance gate."
+
+[[id]]
+id = "MC-02"
+level = "build"
+suite = "model-check"
+statement = "The facet records have the form the check requires: for each record type of Foundation.Arch, Foundation.Sec and Foundation.Qual with an index, the index of each declaration is its position in the byte order of the IDs, and each standard reference names its entry of the standards profile with the position of that entry and edition index 0."
+
+[[id]]
+id = "MC-03"
+level = "build"
+suite = "model-check"
+statement = "Each rule of the check that the model relies on rejects its planted defect, and what it does not reject is named: an index out of order, a standard of another edition or outside the profile, a feature with no call or no acceptance row, a call that names no declaration, a journey step that is no feature, a journey actor that is no stakeholder, and an unresolved viewpoint, risk, control, requirement or measure link are each refused with their code; a concern framed by no viewpoint, a risk with no control, a requirement with no measure and a view of the wrong viewpoint pass the check, and MODEL-CHECK.md records what rejects each of them."
+
+[[id]]
+id = "SG-20"
+level = "build"
+suite = "signing"
+statement = "A record keeps the files of the source packages: a row <package>:<file> of the build manifest is read from the package LexLean resolves for the project, checked against its digest and kept at package-sources/<package>/<file>, the export writes it at the same key, a file that cannot be found leaves no record, and no rendering can take that directory."
+
+[[id]]
+id = "SG-21"
+level = "build"
+suite = "signing"
+statement = "A record keeps an attestation.json of up to ATTESTATION_MAXIMUM bytes, larger than RECORD_MAXIMUM of the other files because it lists every process of the verification: one of that size is signed through the socket of the signer and validates, and one over it leaves no envelope."
+
+[[id]]
+id = "VS-01"
+level = "build"
+suite = "verifier-host"
+statement = "The process of each task is started where the verifier runs: gateway-verifier-host answers on the Unix socket LEXLEAN_MCP_VERIFIER_HOST with mode 0600 for the store LEXLEAN_MCP_STORE, starts LEXLEAN_MCP_VERIFIER or gateway-verifier beside it, says whether it has a program to start, its crate links no compiler, no generated package, no host and no signer, and the host starts no process, kills none and sweeps none of its own."
+
+[[id]]
+id = "VS-02"
+level = "build"
+suite = "verifier-host"
+statement = "One connection is one task in one process of its own: the process gets the job, the width and the memory it is asked for and nothing of the key, each line it writes reaches the host as it wrote it, ended is the last line, after the process has gone, with the tail of its standard error, and a cancel of one task does not touch another."
+
+[[id]]
+id = "VS-03"
+level = "build"
+suite = "verifier-host"
+statement = "The service ends what it started: a cancel reaches the process and its answer comes back, kill ends a process that ignores everything, the end of the connection ends the input of the process, a process that ignores that or does not end after its verdict is killed after the grace, what a lost process leaves in its session is killed, and a child that holds the pipe does not hold the end of the task."
+
+[[id]]
+id = "VS-04"
+level = "build"
+suite = "verifier-host"
+statement = "Every failure of the verifier host is typed and has a negative test: each refusal travels by its name, a directory that is not below the store after links are followed starts no process, a program that cannot start is refused, a request that is not one or is over MAX_REQUEST_BYTES is refused and the next is served, no answer at the socket and an answer that is not one are Lost, a service lost during a task ends its events without ended and each line already buffered still arrives, and each constructor of StartError stops the program."
+
+[[id]]
+id = "VS-05"
+level = "build"
+suite = "verifier-host"
+statement = "Each gate of the verifier host rejects its planted defect: the socket left open to other users, a directory outside the store admitted, the key left in the environment of the process, kill ignored, the session not swept, a process kept after the host has gone or after its verdict, a refusal name that comes back as another, the bound on a request removed, the first lines of a task lost in a buffer, and the host starting a process itself; VERIFIER.md records the command, the diagnostic and the restore of each."
+
+[[id]]
+id = "IM-01"
+level = "build"
+suite = "images"
+statement = "Each service has an image of its own, defined in deploy/images: gateway-host with its readiness command gateway-ready, gateway-engine-host, gateway-signer, gateway-verifier-host with gateway-verifier, and the telemetry collector; each definition starts from a base named by its digest, has no RUN step and runs as user 65532, and each image holds its own program and no other service's."
+
+[[id]]
+id = "IM-02"
+level = "build"
+suite = "images"
+statement = "The verifier image alone holds Lean, at the version gateway/lean-toolchain names, unpacked from the release archive whose SHA-256 deploy/images/lean-toolchain.sha256 records, where LexLean finds it through ELAN_HOME, and an archive of another digest or another version stops the build."
+
+[[id]]
+id = "IM-03"
+level = "build"
+suite = "images"
+statement = "The services run apart from their images: each in a container of its own with a read-only root and no capabilities; the engine host, the verifier host and the signer have no network but loopback; each shares with the gateway only its own socket and the store; the key is mounted in the signer alone; and through the gateway a module is checked, built and verified, its signed record is found by its ID, a cancel ends a Lean child of its task, and neither a cancel nor a process killed under Lean leaves a process or a zombie."
+
+[[id]]
+id = "IM-04"
+level = "build"
+suite = "images"
+statement = "The collector of its image receives what the gateway exports: an alert reaches it from the telemetry file, and no text of a module does."
+
+[[id]]
+id = "IM-05"
+level = "build"
+suite = "images"
+statement = "A service that stops is a typed failure of the gateway and not a hang: a task in flight when the verifier host stops ends as verifier-lost, verify is refused with verifier-unavailable when the verifier host or the signer is stopped, and an Engine call with engine-unavailable when the engine host is; and a run whose checks did not all pass, or whose count is not the number written in deploy/images/run.sh, fails the gate."
+
+[[id]]
+id = "IM-06"
+level = "build"
+suite = "images"
+statement = "Each gate of the images rejects its planted defect: a base named by a tag, a RUN step, a root user, a recorded digest that is not the archive's, a toolchain of another version, Lean in the gateway image, the key mounted in the verifier, a network given to the services, no init to reap what a killed process leaves, a run that stops early, the collector reading another file, and a stopped service left running; IMAGES.md records the gate and the diagnostic of each."
+
+[[id]]
+id = "VP-01"
+level = "build"
+suite = "verifier"
+statement = "The verifier is a program that speaks lines of JSON: gateway-verifier becomes the leader of a session of its own and says so in a started event that names the session, reads one job line (the directory of the project and the selection) from its standard input, runs Engine::verify and prints one verdict --- verified with the IDs, the modules and the verified directory, failed with the class and the diagnostics of the engine, or cancelled with the groups it ended and those it could not end --- on a line of its standard output; a line cancel on its standard input ends every live child group of the process, the end of that input ends them and the process, and a job line that is not a job is a failed verdict of class 5."
+
+[[id]]
+id = "VP-02"
+level = "build"
+suite = "verifier"
+statement = "Each task runs in a process of its own that does not hold the key: the verifier host starts its program (LEXLEAN_MCP_VERIFIER, else gateway-verifier beside it) with the width and the memory of the owner values in LEXLEAN_VERIFY_WIDTH and LEXLEAN_VERIFY_MEMORY_KIB, without LEXLEAN_MCP_SIGNING_KEY_FILE in its environment and with nothing of the seed or of the path of the key file in its arguments, its environment or its input; when no verifier host answers or its program is not a file, verify.start fails with verifier-unavailable, starts no task and leaves nothing in the builds area."
+
+[[id]]
+id = "VP-03"
+level = "build"
+suite = "verifier"
+statement = "The tasks run as many at a time as the slots of verify.concurrency allow and the others wait: with one slot the second and the third of three tasks are Queued while the first runs, none fails for waiting, they run in the order they were started and never two at once; with two slots two run at once; and a verification that the process reports verified is signed and recorded by the host with the facts the process printed, in the process of the host."
+
+[[id]]
+id = "VP-04"
+level = "build"
+suite = "verifier"
+statement = "A cancel ends one task: a queued task leaves the queue and its process is never started; a running task is sent cancel, the answer carries the groups its process reported, the task ends Cancelled with no record and the other tasks are not touched; a process that reports verified while the cancel is pending leaves no record, because the record is made under the lock that the cancel takes; and a process that does not answer within the grace is killed, together with its session."
+
+[[id]]
+id = "VP-05"
+level = "build"
+suite = "verifier"
+statement = "A verifier that is lost leaves nothing: a process that ends without a verdict, by exiting or by a signal, ends its task Failed with class 5 and the result {\"failure\":\"verifier-lost\"} with the tail of its standard error, no record is made, the other tasks are not touched, and every process left in its session --- children that outlived it --- is killed, because LexLean starts its own children with an empty environment, so no marker in the environment can find them."
+
+[[id]]
+id = "VP-06"
+level = "build"
+suite = "verifier"
+statement = "Each gate of the verifier process rejects its planted defect: the key left in the environment of the process, a record made for a task that is being cancelled, the session of a lost verifier not killed, the slots ignored so that every task starts at once, and a process that ignores cancel left running; VERIFIER.md records the command, the diagnostic and the restore of each."
+
+[[id]]
+id = "VP-07"
+level = "build"
+suite = "verifier"
+statement = "The 32 verify fixtures of AC-07 give the command result of the CLI: for each negative fixture of class #11 in crates/negative-fixtures/register.toml, run in its own environment and, when it carries a toolchain directory, with an elan home that overlays those programs on the pinned toolchain, lexlean_verify and lexlean_verify_control end the task failed with the class equal to the exit status of lexlean verify, and a result equal to the lexlean/command-result/1 the CLI prints on the same bytes, and they leave no record."
+
+[[id]]
+id = "VP-08"
+level = "build"
+suite = "verifier"
+statement = "Every example of LexLean at the pin but uor-atlas verifies beside the CLI: with the width and the memory of the owner values on both sides, lexlean_verify and lexlean_verify_control end the task verified with class 0, the build, source and semantic IDs and the modules equal those lexlean verify prints, attestation.json equals the CLI's but for the attestation ID and the digest of the program that verified, the envelope found by lexlean_attestation validates against the key history, lexlean_export writes the bundle, and audit/output.txt equals the committed expected/verify of each example that has one (AC-05); a project that commits no lock gets the one lexlean lock writes, and the constants name uor-atlas and the one example with no committed record."
+
+[[id]]
+id = "TH-01"
+level = "build"
+suite = "taskhost"
+statement = "The gateway declares the entries that the protocol core needs to serve tasks at the pin of MCP: after the ten effects of src/Effects.lex.tex and the frame effect rate.calls at the tag 10, the declaration lists the frame effects clock.now (result ms and iso), task.id (result id) and task.table (result table) at the tags 11 to 13, and the core effect task.store (request table, no result) at the tag 14, which the provider information of the core names as taskStoreTag; the serving frame sections tool_calls, now_ms, now, fresh_task_id and task_table take the fields calls, ms, iso, id and table of those effects, in the order that the frame of the core reads them, and the declaration states the maximums of MCP's own conformance declaration for them."
+
+[[id]]
+id = "TH-02"
+level = "build"
+suite = "taskhost"
+statement = "clock.now answers a millisecond counter that never goes back and the same instant as ISO 8601 text in UTC with three digits of milliseconds: the text of 0 is 1970-01-01T00:00:00.000Z, of 1700000000123 is 2023-11-14T22:13:20.123Z, of 951782400000 is 2000-02-29T00:00:00.000Z and of 1709164799999 is 2024-02-28T23:59:59.999Z, and the text of a later answer is the text of the start of the host plus the difference of the counters."
+
+[[id]]
+id = "TH-03"
+level = "build"
+suite = "taskhost"
+statement = "task.id answers 32 lowercase hexadecimal digits, a different value at every call and at every host, made from the operating system's source of randomness and not from the clock or from a counter, so that no client can guess the identifier of a task it did not create."
+
+[[id]]
+id = "TH-04"
+level = "build"
+suite = "taskhost"
+statement = "task.table answers the bytes that the last task.store gave and nothing before any: a store replaces the whole table, the host hands back exactly what it was given byte for byte, bytes of every value and a table of the 524296 bytes that the declaration allows included, and a store of an empty table empties it."
+
+[[id]]
+id = "TH-05"
+level = "build"
+suite = "taskhost"
+statement = "The production core serves the vectors at the pin of MCP with the new frame: every request of gateway/vectors/exchanges.json is answered with the response recorded for it by the core of this commit, the adapter asks for the three frame effects of the time, the identifier and the table once for each request that reaches the core, and an exchange that creates or touches no task asks the core for no task.store."
+
+[[id]]
+id = "TH-06"
+level = "build"
+suite = "taskhost"
+statement = "Each gate of the task host rejects its planted defect: the text of the time disagreeing with its counter, an identifier made from the counter, a store that appends to the table instead of replacing it, and a provider that names the wrong tag for the store; TASKHOST.md records the command, the diagnostic and the restore of each."
+
+[[id]]
+id = "TH-07"
+level = "build"
+suite = "taskhost"
+statement = "lexlean_verify called by a client that declares the tasks extension creates a task: the core asks verify.start as before, and when the host has started the verification the result is a task handle whose taskId is the task name the verifier gave, in the status working, with a time to live of 86400000 ms and a poll interval of 5000 ms, and the core asks task.store with a table that holds the task as working; a client that does not declare the extension is answered as before, with the task name in the result of the call and no task.store, and a verification that the host refuses to start creates no task."
+
+[[id]]
+id = "TH-08"
+level = "build"
+suite = "taskhost"
+statement = "tasks/get on a task the table holds as working asks verify.control once for its status and settles the entry from the answer: queued and running leave it working with no notification, verified and failed complete it with the result of the tool, cancelled cancels it, and a verifier that no longer knows the task fails it with the code -32603; each answer about a task is followed by task.store with the table, and a notification of the new status is streamed before the response only when the task changed; a task that is already terminal is answered from the table without asking verify.control, and a task the table does not hold is the protocol's unknown task."
+
+[[id]]
+id = "TH-09"
+level = "build"
+suite = "taskhost"
+statement = "tasks/cancel on a working task asks verify.control to cancel it, answers with the empty acknowledgement, streams a notification of the status cancelled and stores the task as cancelled; asked again, or on a task that is already terminal, it is answered from the table without asking verify.control, and on a task the table does not hold it is the protocol's unknown task."
+
+[[id]]
+id = "TH-10"
+level = "build"
+suite = "taskhost"
+statement = "A cancel says what became of the child groups (AC-12): tasks/cancel on a working task settles it with the status message child groups ended: E failed: F, the counts that verify.control gave, which the status notification, a later tasks/get and the table all carry, so a cancel with a group that failed to end is not reported as a clean one."
+
+[[id]]
+id = "TH-11"
+level = "build"
+suite = "taskhost"
+statement = "The task path runs with the real verifier and the Lean toolchain: lexlean_verify by a client that declares the tasks extension, polled with tasks/get, ends completed with the state verified, and its record is found by its ID and validates; tasks/cancel while a program of the toolchain runs reports at least one child group ended and none failed, and leaves no record."
+
+[[id]]
+id = "TH-12"
+level = "build"
+suite = "taskhost"
+statement = "Calls over the rate are refused (R4): through the generated adapter over a socket with the real host, the first 100 tools/call requests of a window run and the 101st and the 102nd, which rate.tool_calls does not admit, are answered with status 429 without the tool running, while the adapter counted each of them."
+
+[[id]]
+id = "TH-13"
+level = "build"
+suite = "taskhost"
+statement = "A draft over a limit fails alone (R4): with the real verifier and the Lean toolchain, lexlean_verify of a project whose module exceeds a limit of its lexlean.toml, by a client that declares the tasks extension, ends completed with an error result of state failed that names LLS8002, while a verification started before it ends verified with its record and the table holds both tasks as completed."
+
+[[id]]
+id = "TH-14"
+level = "build"
+suite = "taskhost"
+statement = "The status of a verified task names its attestation (issue #93): lexlean_verify_control of a task the verifier holds as verified answers the structured content attestationId, the attestation_id of the result the host recorded, and a task polled with tasks/get completes with it and keeps it in the table; a failed task, or a result that names no attestation as text, has no attestationId."
+
+[[id]]
+id = "AT-01"
+level = "build"
+suite = "attestation"
+statement = "lexlean_attestation by attestation ID returns the signed envelope: for the record of a concluded verification the tool asks attestation.lookup once and answers found true with the envelope as its text, byte for byte the envelope in the store, and those bytes validate against keys/history and the stored attestation.json."
+
+[[id]]
+id = "AT-02"
+level = "build"
+suite = "attestation"
+statement = "lexlean_attestation by the SHA-256 of a source file that the verification covered returns the same envelope as by the attestation ID."
+
+[[id]]
+id = "AT-03"
+level = "build"
+suite = "attestation"
+statement = "A lookup that finds nothing is not an error and a malformed value is refused: an attestation ID or a digest that names no record, and an empty store, answer found false with the text not found; a value that is not 64 lowercase hexadecimal digits is the host's refusal value-refused; an empty value is refused by the core as bad arguments and the host is not asked."
+
+[[id]]
+id = "AT-04"
+level = "build"
+suite = "attestation"
+statement = "A lookup writes nothing: the store holds the same files with the same bytes after lookups that find, that miss and that are refused."
+
+[[id]]
+id = "AT-05"
+level = "build"
+suite = "attestation"
+statement = "Each gate of the tool rejects its planted defect: the lookup reading the file that the envelope signs instead of the envelope, the digest read as an attestation ID, the check of the value dropped, and a lookup that writes to the store; ATTESTATION.md records the command, the diagnostic and the restore of each."
+
+[[id]]
+id = "AT-06"
+level = "build"
+suite = "attestation"
+statement = "A record that exists is answered with structured content that names it: found true, the attestation ID, and the envelope as JSON, the envelope in the store, which validates against keys/history and the stored attestation.json; by ID and by the digest of a source file alike, and a miss is found false alone (issue #93)."
+
+[[id]]
+id = "PT-01"
+level = "build"
+suite = "present"
+statement = "lexlean_present by attestation ID returns the attested canonical LaTeX of the record as one embedded resource whose text is the rendering in the store byte for byte, at the uri lexlean://attestation/<ID>/<path of the rendering> with the type application/x-tex, and its structured content is found true, the attestation ID, the path of the rendering and the envelope as JSON, which validates against keys/history and the stored attestation.json; the tool asks attestation.lookup once."
+
+[[id]]
+id = "PT-02"
+level = "build"
+suite = "present"
+statement = "AC-06: for the record of nat-add-zero, J1 ends in an embedded resource whose bytes equal the expected canonical LaTeX of the example, and the SHA-256 of those bytes is the digest the attested build manifest names for the rendering."
+
+[[id]]
+id = "PT-03"
+level = "build"
+suite = "present"
+statement = "lexlean_present by the SHA-256 of a source file the verification covered returns the same resource as by ID; the argument module, a path of the build manifest, selects one rendering of a record that has several, an empty module is the only rendering of a record that has one, and an empty module on several or a module the manifest does not name is the refusal module-unknown."
+
+[[id]]
+id = "PT-04"
+level = "build"
+suite = "present"
+statement = "A record that does not exist is found false with the text not found, a value that is not 64 lowercase hexadecimal digits is value-refused, an empty value is refused by the core before the host is asked, and a present writes nothing to the store."
+
+[[id]]
+id = "PT-05"
+level = "build"
+suite = "present"
+statement = "The tool presents only what is attested: a rendering of the record that differs from the digest the build manifest names, or a manifest that differs from the digest attestation.json names, is not presented; the host faults and the tool answers an error without the bytes."
+
+[[id]]
+id = "PT-06"
+level = "build"
+suite = "present"
+statement = "Each gate of lexlean_present rejects its planted defect: the rendering read from the wrong file, the digest of the rendering not checked, the module not selected, and a present that writes to the store; PRESENT.md records the command, the diagnostic and the restore of each."
+
+[[id]]
+id = "PT-07"
+level = "build"
+suite = "present"
+statement = "lexlean_present takes a module as the client knows it and says which there are (issue #94): the name of a module (B) or the path of its source file (src/B.lex.tex) names its rendering as its path does, when one rendering matches; the structured content lists the paths of the renderings of the record as modules; and no module on several renderings, or a module that names none, is the error result module-unknown whose structured content lists those paths."
+
+[[id]]
+id = "EX-01"
+level = "build"
+suite = "present"
+statement = "lexlean_export by attestation ID writes the bundle of the record below exports/<ID>/ and answers found true with the attestation ID and the bundle key exports/<ID>: attestation.json, envelope.json (the envelope in the store), keys.json (the key history), build-manifest.json, each rendering at its path and each source file at sources/<its path>, every file byte for byte as the record holds it; the tool asks attestation.lookup once."
+
+[[id]]
+id = "EX-02"
+level = "build"
+suite = "present"
+statement = "J4: a reader checks the bundle offline from its files alone, with the store gone: envelope.json validates against keys.json and attestation.json, the digest of build-manifest.json is the one attestation.json names, and every rendering and source file has the digest the manifest names."
+
+[[id]]
+id = "EX-03"
+level = "build"
+suite = "present"
+statement = "The renderings digest of an exported bundle matches the attested build manifest: the SHA-256 of each rendering in the bundle equals the digest of its row of the manifest of the bundle, the bundle holds exactly the renderings and sources the manifest names, and its renderings equal what lexlean_present returns for the record."
+
+[[id]]
+id = "EX-04"
+level = "build"
+suite = "present"
+statement = "A record that does not exist, a malformed value and an empty value are answered as for lexlean_present and write nothing; a record whose evidence differs from its digests is refused with a host fault and no file of its bundle is written."
+
+[[id]]
+id = "EX-05"
+level = "build"
+suite = "present"
+statement = "An export is repeatable: exporting a record again writes the same bytes, the record itself is not changed, and the bundles of two records are in directories of their own."
+
+[[id]]
+id = "EX-06"
+level = "build"
+suite = "present"
+statement = "Each gate of lexlean_export rejects its planted defect: a rendering left out of the bundle, the key history left out, the envelope replaced by attestation.json, and the evidence not checked before the first write; PRESENT.md records the command, the diagnostic and the restore of each."
+
+[[id]]
+id = "EX-07"
+level = "build"
+suite = "present"
+statement = "lexlean_export returns the bundle to the client that asked for it (issue #94): beside the key of the bundle, each file the store holds below exports/<ID> is an embedded text resource at lexlean://attestation/<ID>/<path>, typed application/json, application/x-tex or text/plain, byte for byte, and a reader checks the returned files offline; embedded is true, and a bundle with a file that is not text, or over 4 MiB, is written to the store and not embedded (embedded false)."
+
+[[id]]
+id = "DP-01"
+level = "build"
+suite = "deployment"
+statement = "Production.Core and Production.HostEffectSystem of this repository are, byte for byte, the two standard library files of PrismPM ecb594bd: the SHA-256 over their path-sorted manifest equals the checksum of the authority A-PRISMPM-SYSTEM."
+
+[[id]]
+id = "DP-02"
+level = "build"
+suite = "deployment"
+statement = "The deployment mcp-loopback is a Production.HostEffectSystem system model whose only api component is the gateway, which declares no network and owns the one listener, on 127.0.0.1 at the owner value listen.port; every other component is on the internal network backend alone, the signing key is the signer's alone, and lexlean verify proves that validateManifest accepts the model for every build that names its five images and only for such a build."
+
+[[id]]
+id = "DP-03"
+level = "build"
+suite = "deployment"
+statement = "The application model digest the deployment binds, in its profile and its manifest, is sha256: followed by the SHA-256 of gateway/src/Application.lex.tex, the declaration of the server application the gateway serves."
+
+[[id]]
+id = "DP-04"
+level = "build"
+suite = "deployment"
+statement = "The effects the deployment declares are the host protocol of the gateway: the 15 effect names of gateway/src/Application.lex.tex, in its order, which begin with the ten names of src/Effects.lex.tex in the order of allEffects."
+
+[[id]]
+id = "DP-05"
+level = "build"
+suite = "deployment"
+statement = "gateway-signer ready, gateway-engine-host ready and gateway-verifier-host ready, the readiness commands the deployment names, ask the service at the socket their environment names whether it can serve and exit 0 only on its yes: the signer can load its key, the engine host has its store, the verifier host has its verifier program. With no socket variable, no service at the socket, or a service that says no, each exits 1 and says why; any other argument is a usage error, exit 64."
+
+[[id]]
+id = "DP-06"
+level = "build"
+suite = "deployment"
+statement = "gateway-ready, the readiness command of the gateway, connects to the address and port of the gateway's served declaration, surface::ADDRESS and surface::PORT of the generated host, and exits 0 only when the answer begins with an HTTP/1.1 status line; with nothing listening, or an answer that is not HTTP, it exits 1 and says why. The gateway image holds gateway-host and gateway-ready."
+
+[[id]]
+id = "DP-07"
+level = "build"
+suite = "deployment"
+statement = "The signer reads its key from the file LEXLEAN_MCP_SIGNING_KEY_FILE names, the variable PrismPM's projection sets for the secret lexlean-mcp-signing-key, and the verifier host removes that variable from the environment of a verifier process; no source of the gateway names LEXLEAN_MCP_SIGNING_KEY without the suffix _FILE."

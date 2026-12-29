@@ -35,7 +35,35 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
-      - name: Run the template gate through the locked SDK
+      - name: Check committed governance documents and rejection control
+        shell: bash
+        run: |
+          set -euo pipefail
+          export GIT_NO_REPLACE_OBJECTS=1
+          check_docs() {
+            local tree=$1 file entry metadata path mode kind oid size text_size
+            for file in GOVERNANCE.md SECURITY.md AGENTS.md CLAUDE.md ARCHITECTURE_INDEX.md VERIFICATION.md docs/README.md CONTRIBUTING.md; do
+              entry=$(git ls-tree "$tree" -- "$file") || return 1
+              IFS=$'\t' read -r metadata path <<< "$entry"
+              read -r mode kind oid <<< "$metadata"
+              [[ "$path" = "$file" && "$kind" = blob && ( "$mode" = 100644 || "$mode" = 100755 ) ]] || return 1
+              size=$(git cat-file -s "$oid") || return 1
+              (( size > 0 )) || return 1
+              text_size=$(git cat-file blob "$oid" | LC_ALL=C tr -d '\000' | wc -c) || return 1
+              (( text_size == size )) || return 1
+              git cat-file blob "$oid" | iconv -f UTF-8 -t UTF-8 >/dev/null || return 1
+              git cat-file blob "$oid" | LC_ALL=C grep -a '[^[:space:]]' >/dev/null || return 1
+            done
+          }
+          check_docs HEAD
+          temp=$(mktemp -d)
+          trap 'rm -rf "$temp"' EXIT
+          GIT_INDEX_FILE="$temp/index" git read-tree HEAD
+          GIT_INDEX_FILE="$temp/index" git update-index --force-remove GOVERNANCE.md
+          defect=$(GIT_INDEX_FILE="$temp/index" git write-tree)
+          if check_docs "$defect"; then exit 1; fi
+          echo "Missing GOVERNANCE.md rejected"
+      - name: Run the complete product gate through the locked SDK
         shell: bash
         run: |
           set -euo pipefail

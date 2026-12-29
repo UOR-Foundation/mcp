@@ -4,10 +4,10 @@ set -eu
 repository_root=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
 sdk_ref=${1:-}
 action_ref=${2:-}
-template_revision=${3:-}
+repository_revision=${3:-}
 
 if [ "$#" -ne 3 ]; then
-  printf '%s\n' 'usage: bootstrap/render.sh SDK_IMAGE@sha256:DIGEST UOR-Foundation/PrismPM/action@COMMIT POLICY_INPUT_COMMIT' >&2
+  printf '%s\n' 'usage: bootstrap/render.sh SDK_IMAGE@sha256:DIGEST UOR-Foundation/PrismPM/action@COMMIT REPOSITORY_INPUT_COMMIT' >&2
   exit 64
 fi
 
@@ -49,42 +49,42 @@ case "$image_name" in
     ;;
 esac
 
-case "$template_revision" in
+case "$repository_revision" in
   ????????????????????????????????????????) ;;
   *)
-    printf '%s\n' 'POLICY_INPUT_COMMIT must be a complete 40-character commit' >&2
+    printf '%s\n' 'REPOSITORY_INPUT_COMMIT must be a complete 40-character commit' >&2
     exit 64
     ;;
 esac
-case "$template_revision" in
+case "$repository_revision" in
   *[!0-9a-f]*)
-    printf '%s\n' 'POLICY_INPUT_COMMIT contains a non-lowercase-hex commit' >&2
+    printf '%s\n' 'REPOSITORY_INPUT_COMMIT contains a non-lowercase-hex commit' >&2
     exit 64
     ;;
 esac
 
 head_revision=$(git -C "$repository_root" rev-parse HEAD)
-if [ "$head_revision" != "$template_revision" ]; then
-  printf '%s\n' 'POLICY_INPUT_COMMIT must equal the checked-out policy commit' >&2
+if [ "$head_revision" != "$repository_revision" ]; then
+  printf '%s\n' 'REPOSITORY_INPUT_COMMIT must equal the checked-out repository commit' >&2
   exit 64
 fi
 set -- \
   .devcontainer/devcontainer.json \
   .github/workflows/bootstrap.yml \
   .github/workflows/prismpm.yml \
-  .github/workflows/template-update.yml \
-  AGENTS.md CONFORMANCE.md TEMPLATE-CONTRACT.md TEMPLATE-VERIFICATION.md VERIFICATION.md \
-  bootstrap/render.mjs bootstrap/render.sh \
-  bootstrap/standards-lock.mjs bootstrap/standards-lock.test.mjs template-contract.json
+  .github/workflows/sdk-update.yml \
+  Justfile prismpm.lock standards.lock \
+  bootstrap/render.mjs bootstrap/render.sh bootstrap/check-project.mjs \
+  bootstrap/check-sdk-update-paths.sh bootstrap/standards-lock.mjs bootstrap/standards-lock.test.mjs
 for path do
   if ! git -C "$repository_root" ls-files --error-unmatch "$path" >/dev/null 2>&1; then
-    printf '%s\n' "policy input is not committed: $path" >&2
+    printf '%s\n' "repository input is not committed: $path" >&2
     exit 64
   fi
 done
 if ! git -C "$repository_root" diff --quiet -- "$@" || \
    ! git -C "$repository_root" diff --cached --quiet -- "$@"; then
-  printf '%s\n' 'uncommitted universal policy changes must be committed before rendering' >&2
+  printf '%s\n' 'uncommitted renderer inputs must be committed before rendering' >&2
   exit 64
 fi
 
@@ -124,4 +124,4 @@ docker run --rm \
   --workdir /workspace \
   --entrypoint node \
   "$sdk_ref" \
-  bootstrap/render.mjs "$sdk_ref" "$action_ref" "$template_revision" /sdk-platforms
+  bootstrap/render.mjs "$sdk_ref" "$action_ref" /sdk-platforms

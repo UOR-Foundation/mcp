@@ -1,0 +1,1259 @@
+\begin{lexlean}{GatewayTools}
+\useglossary{lexlean.std.bool@1.2.0}
+\useglossary{lexlean.std.nat@1.2.0}
+\useglossary{lexleanmcp.titles@1.0.0}
+\importmodule{Common}
+\importmodule{Content}
+\importmodule{Drafts}
+\importmodule{Effects}
+\importmodule{Explain}
+\importmodule{Frame}
+\importmodule{HostEffect}
+\importmodule{Http}
+\importmodule{HostWire}
+\importmodule{Json}
+\importmodule{JsonEq}
+\importmodule{JsonRead}
+\importmodule{JsonText}
+\importmodule{JsonWrite}
+\importmodule{Methods}
+\importmodule{Numeric}
+\importmodule{Refusal}
+\importmodule{Resources}
+\importmodule{ResultJson}
+\title{LexLean MCP effect tools}
+\begin{semanticmodule}
+definition{
+  name: textBlock,
+  parameters: [content : String],
+  result: Content::ContentBlock,
+  body: (ctor Content::ContentBlock.text (record Content::TextContent {text := content, annotations := (ctor Option.none [Common::Annotations]), meta := (ctor Option.none [Json::JsonObject])})),
+  executable: true
+}
+
+definition{
+  name: reply,
+  parameters: [text : String, structured : Json::Json, failed : Bool],
+  result: Methods::Progressed,
+  body: (record Methods::Progressed {result := (record Methods::CallToolResult {content := (cons (textBlock text) (nil Content::ContentBlock)), structuredContent := (ctor Option.some [Json::Json] structured), isError := (if failed then (ctor Option.some [Bool] true) else (ctor Option.none [Bool]))}), steps := (nil Methods::ProgressStep)}),
+  executable: true
+}
+
+definition{
+  name: plain,
+  parameters: [text : String],
+  result: Methods::Progressed,
+  body: (record Methods::Progressed {result := (record Methods::CallToolResult {content := (cons (textBlock text) (nil Content::ContentBlock)), structuredContent := (ctor Option.none [Json::Json]), isError := (ctor Option.none [Bool])}), steps := (nil Methods::ProgressStep)}),
+  executable: true
+}
+
+definition{
+  name: member,
+  parameters: [key : String, value : Json::Json],
+  result: (List (String * Json::Json)),
+  body: (cons (key, value) (nil (String * Json::Json))),
+  executable: true
+}
+
+definition{
+  name: flagJson,
+  parameters: [flag : Bool],
+  result: Json::Json,
+  body: (ctor Json::Json.bool flag),
+  executable: true
+}
+
+definition{
+  name: textJson,
+  parameters: [text : String],
+  result: Json::Json,
+  body: (ctor Json::Json.text text),
+  executable: true
+}
+
+definition{
+  name: argValue,
+  parameters: [params : Methods::CallToolParams, key : String],
+  result: (Option Json::Json),
+  body: (match (project params arguments)
+    | Option.none => (ctor Option.none [Json::Json])
+    | Option.some object => (match (Json::lookup key object)
+      | Json::Lookup.absent => (ctor Option.none [Json::Json])
+      | Json::Lookup.present value => (ctor Option.some [Json::Json] value))),
+  executable: true
+}
+
+definition{
+  name: argText,
+  parameters: [params : Methods::CallToolParams, key : String],
+  result: (Option String),
+  body: (match (argValue params key)
+    | Option.none => (ctor Option.none [String])
+    | Option.some value => (Json::asText value)),
+  executable: true
+}
+
+definition{
+  name: argFlag,
+  parameters: [params : Methods::CallToolParams, key : String],
+  result: Bool,
+  body: (match (argValue params key)
+    | Option.none => false
+    | Option.some value => (match (Json::asBool value)
+      | Option.none => false
+      | Option.some flag => flag)),
+  executable: true
+}
+
+definition{
+  name: textsOnto,
+  parameters: [items : (List Json::Json), built : (List String)],
+  result: (Option (List String)),
+  body: (match items
+    | List.nil => (ctor Option.some [(List String)] built)
+    | List.cons head rest => (match (Json::asText head)
+      | Option.none => (ctor Option.none [(List String)])
+      | Option.some text => (textsOnto rest (cons text built)))),
+  executable: true,
+  recursive_argument: items
+}
+
+definition{
+  name: reverseTexts,
+  parameters: [items : (List String), built : (List String)],
+  result: (List String),
+  body: (match items
+    | List.nil => built
+    | List.cons head rest => (reverseTexts rest (cons head built))),
+  executable: true,
+  recursive_argument: items
+}
+
+definition{
+  name: hasNewline,
+  parameters: [bytes : (List Nat)],
+  result: Bool,
+  body: (match bytes
+    | List.nil => false
+    | List.cons head rest => (if (head =? 10) then true else (hasNewline rest))),
+  executable: true,
+  recursive_argument: bytes
+}
+
+definition{
+  name: anyNewline,
+  parameters: [texts : (List String)],
+  result: Bool,
+  body: (match texts
+    | List.nil => false
+    | List.cons head rest => (if (hasNewline (Http::asciiOf head)) then true else (anyNewline rest))),
+  axioms: [Quot.sound, propext],
+  executable: true,
+  recursive_argument: texts
+}
+
+definition{
+  name: argFiles,
+  parameters: [params : Methods::CallToolParams],
+  result: (Option (List String)),
+  body: (match (argValue params "files")
+    | Option.none => (ctor Option.some [(List String)] (nil String))
+    | Option.some value => (match (Json::asArray value)
+      | Option.none => (ctor Option.none [(List String)])
+      | Option.some items => (match (textsOnto items (nil String))
+        | Option.none => (ctor Option.none [(List String)])
+        | Option.some reversed => (ctor Option.some [(List String)] (reverseTexts reversed (nil String)))))),
+  executable: true
+}
+
+definition{
+  name: selectionList,
+  parameters: [all : Bool, files : (List String)],
+  result: (List Nat),
+  body: (match files
+    | List.nil => (prim append (Frame::u32List (if all then 1 else 0)) (HostWire::textList "") : (List Nat))
+    | List.cons head rest => (prim append (Frame::u32List 2) (HostWire::textList (prim join files "\n" : String)) : (List Nat))),
+  axioms: [Quot.sound, propext],
+  executable: true
+}
+
+definition{
+  name: allWithFiles,
+  parameters: [all : Bool, files : (List String)],
+  result: Bool,
+  body: (if all then (match files | List.nil => false | List.cons head rest => true) else false),
+  executable: true
+}
+
+structure{
+  name: Plan,
+  type_parameters: [],
+  parameters: [],
+  fields: [{name: effect, type: Effects::Effect}, {name: payload, type: (List Nat)}]
+}
+
+definition{
+  name: tagOf,
+  parameters: [effect : Effects::Effect],
+  result: Nat,
+  body: (match effect
+    | Effects::Effect.StoreGet => 0
+    | Effects::Effect.StorePut => 1
+    | Effects::Effect.EngineCheck => 2
+    | Effects::Effect.EngineSnapshot => 3
+    | Effects::Effect.EngineFormat => 4
+    | Effects::Effect.EngineBuild => 5
+    | Effects::Effect.VerifyStart => 6
+    | Effects::Effect.VerifyControl => 7
+    | Effects::Effect.LexiconRead => 8
+    | Effects::Effect.AttestationLookup => 9),
+  executable: true
+}
+
+definition{
+  name: nameOf,
+  parameters: [effect : Effects::Effect],
+  result: String,
+  body: (match effect
+    | Effects::Effect.StoreGet => "store.get"
+    | Effects::Effect.StorePut => "store.put"
+    | Effects::Effect.EngineCheck => "engine.check"
+    | Effects::Effect.EngineSnapshot => "engine.snapshot"
+    | Effects::Effect.EngineFormat => "engine.format"
+    | Effects::Effect.EngineBuild => "engine.build"
+    | Effects::Effect.VerifyStart => "verify.start"
+    | Effects::Effect.VerifyControl => "verify.control"
+    | Effects::Effect.LexiconRead => "lexicon.read"
+    | Effects::Effect.AttestationLookup => "attestation.lookup"),
+  executable: true
+}
+
+definition{
+  name: enginePlan,
+  parameters: [effect : Effects::Effect, params : Methods::CallToolParams, extra : (List Nat)],
+  result: (Option Plan),
+  body: (match (argText params "project")
+    | Option.none => (ctor Option.none [Plan])
+    | Option.some home => (match (argFiles params)
+      | Option.none => (ctor Option.none [Plan])
+      | Option.some files => (if (anyNewline files) then (ctor Option.none [Plan]) else (if (allWithFiles (argFlag params "all") files) then (ctor Option.none [Plan]) else (ctor Option.some [Plan] (record Plan {effect := effect, payload := (prim append (HostWire::textList home) (prim append (selectionList (argFlag params "all") files) extra : (List Nat)) : (List Nat))})))))),
+  axioms: [Quot.sound, propext],
+  executable: true
+}
+
+definition{
+  name: isTool,
+  parameters: [params : Methods::CallToolParams, name : String],
+  result: Bool,
+  body: (prim equal (project params name) name : Bool),
+  executable: true
+}
+
+definition{
+  name: argTextOr,
+  parameters: [params : Methods::CallToolParams, key : String, fallback : String],
+  result: String,
+  body: (match (argText params key) | Option.none => fallback | Option.some text => text),
+  executable: true
+}
+
+definition{
+  name: lookupPlan,
+  parameters: [params : Methods::CallToolParams, view : Nat, piece : String],
+  result: (Option Plan),
+  body: (match (argText params "by")
+    | Option.none => (ctor Option.none [Plan])
+    | Option.some by => (match (argText params "value")
+      | Option.none => (ctor Option.none [Plan])
+      | Option.some value => (ctor Option.some [Plan] (record Plan {effect := (ctor Effects::Effect.AttestationLookup), payload := (prim append (Frame::u32List (if (prim equal by "digest" : Bool) then 1 else 0)) (prim append (HostWire::textList value) (prim append (Frame::u32List view) (HostWire::textList piece) : (List Nat)) : (List Nat)) : (List Nat))})))),
+  axioms: [Quot.sound, propext],
+  executable: true
+}
+
+definition{
+  name: plan,
+  parameters: [params : Methods::CallToolParams],
+  result: (Option Plan),
+  body: (if (isTool params "lexlean_check") then (enginePlan (ctor Effects::Effect.EngineCheck) params (nil Nat)) else (if (isTool params "lexlean_snapshot") then (enginePlan (ctor Effects::Effect.EngineSnapshot) params (nil Nat)) else (if (isTool params "lexlean_format") then (enginePlan (ctor Effects::Effect.EngineFormat) params (HostWire::flagList (argFlag params "check_only"))) else (if (isTool params "lexlean_build") then (enginePlan (ctor Effects::Effect.EngineBuild) params (nil Nat)) else (if (isTool params "lexlean_verify") then (enginePlan (ctor Effects::Effect.VerifyStart) params (nil Nat)) else (if (isTool params "lexlean_verify_control") then (match (argText params "task")
+    | Option.none => (ctor Option.none [Plan])
+    | Option.some task => (match (argText params "action")
+      | Option.none => (ctor Option.none [Plan])
+      | Option.some action => (ctor Option.some [Plan] (record Plan {effect := (ctor Effects::Effect.VerifyControl), payload := (prim append (HostWire::textList task) (Frame::u32List (if (prim equal action "cancel" : Bool) then 1 else 0)) : (List Nat))})))) else (if (isTool params "lexlean_attestation") then (lookupPlan params 0 "") else (if (isTool params "lexlean_present") then (lookupPlan params 1 (argTextOr params "module" "")) else (if (isTool params "lexlean_export") then (lookupPlan params 2 "") else (ctor Option.none [Plan])))))))))),
+  axioms: [Quot.sound, propext],
+  executable: true
+}
+
+definition{
+  name: nth,
+  parameters: [names : (List String), index : Nat],
+  result: String,
+  body: (match names
+    | List.nil => "unknown"
+    | List.cons head rest => (match index | Nat.zero => head | Nat.succ below => (nth rest below))),
+  executable: true,
+  recursive_argument: names
+}
+
+definition{
+  name: failureNames,
+  parameters: [effect : Effects::Effect],
+  result: (List String),
+  body: (match effect
+    | Effects::Effect.StoreGet => (cons "area-unknown" (cons "key-refused" (cons "unreadable" (cons "view-unknown" (nil String)))))
+    | Effects::Effect.StorePut => (cons "area-unknown" (cons "key-refused" (cons "unwritable" (cons "form-unknown" (nil String)))))
+    | Effects::Effect.EngineCheck => (cons "project-refused" (cons "engine-unavailable" (nil String)))
+    | Effects::Effect.EngineSnapshot => (cons "project-refused" (cons "engine-unavailable" (nil String)))
+    | Effects::Effect.EngineFormat => (cons "project-refused" (cons "engine-unavailable" (nil String)))
+    | Effects::Effect.EngineBuild => (cons "project-refused" (cons "engine-unavailable" (nil String)))
+    | Effects::Effect.VerifyStart => (cons "project-refused" (cons "verifier-unavailable" (nil String)))
+    | Effects::Effect.VerifyControl => (cons "unknown-task" (nil String))
+    | Effects::Effect.LexiconRead => (cons "profile-unknown" (cons "key-refused" (nil String)))
+    | Effects::Effect.AttestationLookup => (cons "value-refused" (nil String))),
+  executable: true
+}
+
+definition{
+  name: hostFailure,
+  parameters: [effect : Effects::Effect, index : Nat],
+  result: Methods::Progressed,
+  body: (let name : String := (nth (failureNames effect) index); (reply (prim join (cons (nameOf effect) (cons "failed:" (cons name (nil String)))) " " : String) (ctor Json::Json.object (member "failure" (textJson name))) true)),
+  axioms: [propext],
+  executable: true
+}
+
+definition{
+  name: wordAt,
+  parameters: [outcome : Bytes, position : Nat],
+  result: Nat,
+  body: (match (Frame::u32At outcome position) | Option.none => 0 | Option.some word => word),
+  axioms: [Quot.sound, propext],
+  executable: true
+}
+
+definition{
+  name: malformed,
+  parameters: [],
+  result: Methods::Progressed,
+  body: (plain "the host answered with a malformed outcome"),
+  executable: true
+}
+
+definition{
+  name: contentText,
+  parameters: [content : Bytes],
+  result: String,
+  body: (match (prim utf8_decode content : (Option String))
+    | Option.none => "the content is not UTF-8"
+    | Option.some text => text),
+  axioms: [Classical.choice, Quot.sound, propext],
+  executable: true
+}
+
+definition{
+  name: foundReply,
+  parameters: [outcome : Bytes],
+  result: Methods::Progressed,
+  body: (match (Frame::chunkAt outcome 5)
+    | Option.none => (malformed)
+    | Option.some chunk => (if ((JsonText::byteAt outcome 4) =? 1) then (reply (contentText (project chunk bytes)) (ctor Json::Json.object (member "found" (flagJson true))) false) else (reply "not found" (ctor Json::Json.object (member "found" (flagJson false))) false))),
+  axioms: [Classical.choice, Quot.sound, propext],
+  executable: true
+}
+
+definition{
+  name: putReply,
+  parameters: [outcome : Bytes],
+  result: Methods::Progressed,
+  body: (let length : Nat := ((prim multiply (wordAt outcome 4) 4294967296 : Nat) + (wordAt outcome 8)); (reply (prim join (cons "written" (cons (prim format_decimal (Numeric::natToInt length (0 : Int)) : String) (cons "bytes" (nil String)))) " " : String) (ctor Json::Json.object (member "length" (ResultJson::natJson length))) false)),
+  axioms: [Classical.choice, Quot.sound, propext],
+  executable: true
+}
+
+definition{
+  name: accepted,
+  parameters: [done : Methods::Progressed],
+  result: (Result Methods::Progressed Refusal::ProviderRefusal),
+  body: (ctor Result.ok [Methods::Progressed, Refusal::ProviderRefusal] done),
+  executable: true
+}
+
+definition{
+  name: refused,
+  parameters: [reason : String],
+  result: (Result Methods::Progressed Refusal::ProviderRefusal),
+  body: (ctor Result.error [Methods::Progressed, Refusal::ProviderRefusal] (ctor Refusal::ProviderRefusal.internal reason)),
+  executable: true
+}
+
+definition{
+  name: exitCodeIs,
+  parameters: [document : Json::Json, class : Nat],
+  result: Bool,
+  body: (match (Json::asObject document)
+    | Option.none => false
+    | Option.some object => (match (Json::lookup "exit_code" object)
+      | Json::Lookup.absent => false
+      | Json::Lookup.present value => (match (JsonEq::compare value (ResultJson::natJson class))
+        | JsonEq::Same.yes => true
+        | JsonEq::Same.no => false
+        | JsonEq::Same.exhausted => false))),
+  axioms: [propext],
+  executable: true
+}
+
+definition{
+  name: isSnapshot,
+  parameters: [document : Json::Json],
+  result: Bool,
+  body: (match (Json::asObject document)
+    | Option.none => false
+    | Option.some object => (match (Json::lookup "spec" object)
+      | Json::Lookup.absent => false
+      | Json::Lookup.present value => (match (Json::asText value)
+        | Option.none => false
+        | Option.some spec => (if (prim equal spec "lexlean/command-result/1" : Bool) then false else true)))),
+  executable: true
+}
+
+definition{
+  name: engineAnswer,
+  parameters: [effect : Effects::Effect, outcome : Bytes],
+  result: (Result Methods::Progressed Refusal::ProviderRefusal),
+  body: (match (Frame::chunkAt outcome 8)
+    | Option.none => (accepted (malformed))
+    | Option.some chunk => (match (JsonRead::readJson (project chunk bytes))
+      | Result.error refusal => (refused "the engine answered with bytes that are not JSON")
+      | Result.ok document => (let class : Nat := (wordAt outcome 4); (if (if (prim equal (nameOf effect) "engine.snapshot" : Bool) then (if (class =? 0) then (isSnapshot document) else (exitCodeIs document class)) else (exitCodeIs document class)) then (accepted (reply (contentText (project chunk bytes)) document (if (class =? 0) then false else true))) else (refused "the engine answered with a document that is neither the snapshot nor the command result of its class"))))),
+  axioms: [Classical.choice, Quot.sound, propext],
+  executable: true
+}
+
+definition{
+  name: stateName,
+  parameters: [state : Nat],
+  result: String,
+  body: (nth (cons "queued" (cons "running" (cons "verified" (cons "failed" (cons "cancelled" (nil String)))))) state),
+  executable: true
+}
+
+definition{
+  name: startReply,
+  parameters: [outcome : Bytes],
+  result: Methods::Progressed,
+  body: (match (Frame::chunkAt outcome 4)
+    | Option.none => (malformed)
+    | Option.some chunk => (match (prim utf8_decode (project chunk bytes) : (Option String))
+      | Option.none => (malformed)
+      | Option.some task => (reply task (ctor Json::Json.object (cons ("task", (textJson task)) (member "state" (textJson (stateName (wordAt outcome (project chunk next))))))) false))),
+  axioms: [Classical.choice, Quot.sound, propext],
+  executable: true
+}
+
+definition{
+  name: attestationMembers,
+  parameters: [result : Bytes],
+  result: (List (String * Json::Json)),
+  body: (match (JsonRead::readJson result)
+    | Result.error refusal => (nil (String * Json::Json))
+    | Result.ok document => (match (Json::asObject document)
+      | Option.none => (nil (String * Json::Json))
+      | Option.some object => (match (Json::lookup "attestation_id" object)
+        | Json::Lookup.absent => (nil (String * Json::Json))
+        | Json::Lookup.present value => (match (Json::asText value)
+          | Option.none => (nil (String * Json::Json))
+          | Option.some ident => (member "attestationId" (textJson ident)))))),
+  axioms: [Classical.choice, Quot.sound, propext],
+  executable: true
+}
+
+definition{
+  name: controlReply,
+  parameters: [outcome : Bytes],
+  result: Methods::Progressed,
+  body: (match (Frame::chunkAt outcome 12)
+    | Option.none => (malformed)
+    | Option.some chunk => (reply (contentText (project chunk bytes)) (ctor Json::Json.object (cons ("state", (textJson (stateName (wordAt outcome 4)))) (cons ("class", (ResultJson::natJson (wordAt outcome 8))) (cons ("groupsEnded", (ResultJson::natJson (wordAt outcome (project chunk next)))) (cons ("groupsFailed", (ResultJson::natJson (wordAt outcome ((project chunk next) + 4)))) (if ((wordAt outcome 4) =? 2) then (attestationMembers (project chunk bytes)) else (nil (String * Json::Json)))))))) (if ((wordAt outcome 8) =? 0) then false else true))),
+  axioms: [Classical.choice, Quot.sound, propext],
+  executable: true
+}
+
+definition{
+  name: render,
+  parameters: [effect : Effects::Effect, outcome : Bytes],
+  result: (Result Methods::Progressed Refusal::ProviderRefusal),
+  body: (if ((wordAt outcome 0) =? 1) then (accepted (hostFailure effect (wordAt outcome 4))) else (match effect
+    | Effects::Effect.StoreGet => (accepted (foundReply outcome))
+    | Effects::Effect.StorePut => (accepted (putReply outcome))
+    | Effects::Effect.EngineCheck => (engineAnswer effect outcome)
+    | Effects::Effect.EngineSnapshot => (engineAnswer effect outcome)
+    | Effects::Effect.EngineFormat => (engineAnswer effect outcome)
+    | Effects::Effect.EngineBuild => (engineAnswer effect outcome)
+    | Effects::Effect.VerifyStart => (accepted (startReply outcome))
+    | Effects::Effect.VerifyControl => (accepted (controlReply outcome))
+    | Effects::Effect.LexiconRead => (accepted (foundReply outcome))
+    | Effects::Effect.AttestationLookup => (accepted (foundReply outcome)))),
+  axioms: [Classical.choice, Quot.sound, propext],
+  executable: true
+}
+
+definition{
+  name: resourceReply,
+  parameters: [uri : String, latex : String, structured : Json::Json],
+  result: Methods::Progressed,
+  body: (record Methods::Progressed {result := (record Methods::CallToolResult {content := (cons (ctor Content::ContentBlock.resource (record Content::EmbeddedResource {resource := (ctor Content::ResourceContents.text (record Content::TextResourceContents {uri := uri, mimeType := (ctor Option.some [String] "application/x-tex"), text := latex, meta := (ctor Option.none [Json::JsonObject])})), annotations := (ctor Option.none [Common::Annotations]), meta := (ctor Option.none [Json::JsonObject])})) (nil Content::ContentBlock)), structuredContent := (ctor Option.some [Json::Json] structured), isError := (ctor Option.none [Bool])}), steps := (nil Methods::ProgressStep)}),
+  executable: true
+}
+
+definition{
+  name: presented,
+  parameters: [envelope : Bytes, ident : Bytes, path : Bytes, rendering : Bytes, modules : Bytes],
+  result: Methods::Progressed,
+  body: (match (JsonRead::readJson envelope)
+    | Result.error refusal => (malformed)
+    | Result.ok document => (match (JsonRead::readJson modules)
+      | Result.error refusal => (malformed)
+      | Result.ok listed => (match (prim utf8_decode ident : (Option String))
+        | Option.none => (malformed)
+        | Option.some name => (match (prim utf8_decode path : (Option String))
+          | Option.none => (malformed)
+          | Option.some named => (match (prim utf8_decode rendering : (Option String))
+            | Option.none => (malformed)
+            | Option.some latex => (resourceReply (prim join (cons "lexlean://attestation/" (cons name (cons "/" (cons named (nil String))))) "" : String) latex (ctor Json::Json.object (cons ("found", (flagJson true)) (cons ("attestationId", (textJson name)) (cons ("module", (textJson named)) (cons ("modules", listed) (member "envelope" document)))))))))))),
+  axioms: [Classical.choice, Quot.sound, propext],
+  executable: true
+}
+
+definition{
+  name: moduleUnknown,
+  parameters: [modules : Bytes],
+  result: Methods::Progressed,
+  body: (match (JsonRead::readJson modules)
+    | Result.error refusal => (malformed)
+    | Result.ok listed => (reply (prim join (cons "attestation.lookup failed: module-unknown; the modules of the record are" (cons (contentText modules) (nil String))) " " : String) (ctor Json::Json.object (cons ("failure", (textJson "module-unknown")) (member "modules" listed))) true)),
+  axioms: [Classical.choice, Quot.sound, propext],
+  executable: true
+}
+
+definition{
+  name: presentReply,
+  parameters: [outcome : Bytes],
+  result: Methods::Progressed,
+  body: (match (Frame::chunkAt outcome 5)
+    | Option.none => (malformed)
+    | Option.some envelope => (if ((JsonText::byteAt outcome 4) =? 1) then (match (Frame::chunkAt outcome (project envelope next))
+      | Option.none => (malformed)
+      | Option.some ident => (match (Frame::chunkAt outcome (project ident next))
+        | Option.none => (malformed)
+        | Option.some path => (match (Frame::chunkAt outcome (project path next))
+          | Option.none => (malformed)
+          | Option.some rendering => (match (Frame::chunkAt outcome (project rendering next))
+            | Option.none => (malformed)
+            | Option.some bundle => (match (Frame::chunkAt outcome (project bundle next))
+              | Option.none => (malformed)
+              | Option.some modules => (if ((prim length (project path bytes) : Nat) =? 0) then (moduleUnknown (project modules bytes)) else (presented (project envelope bytes) (project ident bytes) (project path bytes) (project rendering bytes) (project modules bytes)))))))) else (reply "not found" (ctor Json::Json.object (member "found" (flagJson false))) false))),
+  axioms: [Classical.choice, Quot.sound, propext],
+  executable: true
+}
+
+definition{
+  name: attested,
+  parameters: [envelope : Bytes, ident : Bytes],
+  result: Methods::Progressed,
+  body: (match (JsonRead::readJson envelope)
+    | Result.error refusal => (malformed)
+    | Result.ok document => (match (prim utf8_decode ident : (Option String))
+      | Option.none => (malformed)
+      | Option.some name => (reply (contentText envelope) (ctor Json::Json.object (cons ("found", (flagJson true)) (cons ("attestationId", (textJson name)) (member "envelope" document)))) false))),
+  axioms: [Classical.choice, Quot.sound, propext],
+  executable: true
+}
+
+definition{
+  name: attestationReply,
+  parameters: [outcome : Bytes],
+  result: Methods::Progressed,
+  body: (match (Frame::chunkAt outcome 5)
+    | Option.none => (malformed)
+    | Option.some envelope => (if ((JsonText::byteAt outcome 4) =? 1) then (match (Frame::chunkAt outcome (project envelope next))
+      | Option.none => (malformed)
+      | Option.some ident => (attested (project envelope bytes) (project ident bytes))) else (reply "not found" (ctor Json::Json.object (member "found" (flagJson false))) false))),
+  axioms: [Classical.choice, Quot.sound, propext],
+  executable: true
+}
+
+definition{
+  name: endsWithText,
+  parameters: [suffix : String, text : String],
+  result: Bool,
+  body: (Resources::startsWith (JsonRead::reverseOnto [Nat] (Resources::bytesOfText suffix) (nil Nat)) (JsonRead::reverseOnto [Nat] (Resources::bytesOfText text) (nil Nat))),
+  axioms: [Quot.sound, propext],
+  executable: true
+}
+
+definition{
+  name: mimeOf,
+  parameters: [path : String],
+  result: String,
+  body: (if (endsWithText ".json" path) then "application/json" else (if (endsWithText ".tex" path) then "application/x-tex" else "text/plain")),
+  axioms: [Quot.sound, propext],
+  executable: true
+}
+
+definition{
+  name: fileBlock,
+  parameters: [name : String, path : String, text : String],
+  result: Content::ContentBlock,
+  body: (ctor Content::ContentBlock.resource (record Content::EmbeddedResource {resource := (ctor Content::ResourceContents.text (record Content::TextResourceContents {uri := (prim join (cons "lexlean://attestation/" (cons name (cons "/" (cons path (nil String))))) "" : String), mimeType := (ctor Option.some [String] (mimeOf path)), text := text, meta := (ctor Option.none [Json::JsonObject])})), annotations := (ctor Option.none [Common::Annotations]), meta := (ctor Option.none [Json::JsonObject])})),
+  axioms: [Quot.sound, propext],
+  executable: true
+}
+
+definition{
+  name: filesOnto,
+  parameters: [
+    fuel : Nat,
+    files : Bytes,
+    position : Nat,
+    name : String,
+    built : (List Content::ContentBlock)
+  ],
+  result: (Option (List Content::ContentBlock)),
+  body: (match fuel
+    | Nat.zero => (ctor Option.none [(List Content::ContentBlock)])
+    | Nat.succ below => (if (position =? (prim length files : Nat)) then (ctor Option.some [(List Content::ContentBlock)] (JsonRead::reverseOnto [Content::ContentBlock] built (nil Content::ContentBlock))) else (match (Frame::chunkAt files position)
+      | Option.none => (ctor Option.none [(List Content::ContentBlock)])
+      | Option.some path => (match (Frame::chunkAt files (project path next))
+        | Option.none => (ctor Option.none [(List Content::ContentBlock)])
+        | Option.some content => (match (prim utf8_decode (project path bytes) : (Option String))
+          | Option.none => (ctor Option.none [(List Content::ContentBlock)])
+          | Option.some named => (match (prim utf8_decode (project content bytes) : (Option String))
+            | Option.none => (ctor Option.none [(List Content::ContentBlock)])
+            | Option.some text => (filesOnto below files (project content next) name (cons (fileBlock name named text) built)))))))),
+  axioms: [Classical.choice, Quot.sound, propext],
+  executable: true,
+  recursive_argument: fuel
+}
+
+definition{
+  name: exported,
+  parameters: [ident : Bytes, bundle : Bytes, modules : Bytes, files : Bytes],
+  result: Methods::Progressed,
+  body: (match (prim utf8_decode ident : (Option String))
+    | Option.none => (malformed)
+    | Option.some name => (match (prim utf8_decode bundle : (Option String))
+      | Option.none => (malformed)
+      | Option.some key => (match (JsonRead::readJson modules)
+        | Result.error refusal => (malformed)
+        | Result.ok listed => (match (filesOnto 2100 files 0 name (nil Content::ContentBlock))
+          | Option.none => (malformed)
+          | Option.some blocks => (record Methods::Progressed {result := (record Methods::CallToolResult {content := (cons (textBlock key) blocks), structuredContent := (ctor Option.some [Json::Json] (ctor Json::Json.object (cons ("found", (flagJson true)) (cons ("attestationId", (textJson name)) (cons ("bundle", (textJson key)) (cons ("modules", listed) (member "embedded" (flagJson (match blocks
+            | List.nil => false
+            | List.cons head rest => true))))))))), isError := (ctor Option.none [Bool])}), steps := (nil Methods::ProgressStep)}))))),
+  axioms: [Classical.choice, Quot.sound, propext],
+  executable: true
+}
+
+definition{
+  name: exportReply,
+  parameters: [outcome : Bytes],
+  result: Methods::Progressed,
+  body: (match (Frame::chunkAt outcome 5)
+    | Option.none => (malformed)
+    | Option.some envelope => (if ((JsonText::byteAt outcome 4) =? 1) then (match (Frame::chunkAt outcome (project envelope next))
+      | Option.none => (malformed)
+      | Option.some ident => (match (Frame::chunkAt outcome (project ident next))
+        | Option.none => (malformed)
+        | Option.some path => (match (Frame::chunkAt outcome (project path next))
+          | Option.none => (malformed)
+          | Option.some rendering => (match (Frame::chunkAt outcome (project rendering next))
+            | Option.none => (malformed)
+            | Option.some bundle => (match (Frame::chunkAt outcome (project bundle next))
+              | Option.none => (malformed)
+              | Option.some modules => (match (Frame::chunkAt outcome (project modules next))
+                | Option.none => (malformed)
+                | Option.some files => (exported (project ident bytes) (project bundle bytes) (project modules bytes) (project files bytes)))))))) else (reply "not found" (ctor Json::Json.object (member "found" (flagJson false))) false))),
+  axioms: [Classical.choice, Quot.sound, propext],
+  executable: true
+}
+
+definition{
+  name: rendered,
+  parameters: [params : Methods::CallToolParams, effect : Effects::Effect, outcome : Bytes],
+  result: (Result Methods::Progressed Refusal::ProviderRefusal),
+  body: (if ((wordAt outcome 0) =? 1) then (render effect outcome) else (if (isTool params "lexlean_present") then (accepted (presentReply outcome)) else (if (isTool params "lexlean_export") then (accepted (exportReply outcome)) else (if (isTool params "lexlean_attestation") then (accepted (attestationReply outcome)) else (render effect outcome))))),
+  axioms: [Classical.choice, Quot.sound, propext],
+  executable: true
+}
+
+definition{
+  name: asking,
+  parameters: [tag : Nat, payload : (List Nat)],
+  result: (Result Methods::Progressed Refusal::ProviderRefusal),
+  body: (ctor Result.error [Methods::Progressed, Refusal::ProviderRefusal] (ctor Refusal::ProviderRefusal.effectRequested (record HostEffect::EffectRequest {tag := tag, payload := (JsonText::listToBytes (JsonText::emptyBytes) payload)}))),
+  executable: true
+}
+
+definition{
+  name: askingBytes,
+  parameters: [tag : Nat, payload : Bytes],
+  result: (Result Methods::Progressed Refusal::ProviderRefusal),
+  body: (ctor Result.error [Methods::Progressed, Refusal::ProviderRefusal] (ctor Refusal::ProviderRefusal.effectRequested (record HostEffect::EffectRequest {tag := tag, payload := payload}))),
+  executable: true
+}
+
+definition{
+  name: moved,
+  parameters: [move : Drafts::Move],
+  result: (Result Methods::Progressed Refusal::ProviderRefusal),
+  body: (match move
+    | Drafts::Move.Ask tag payload => (askingBytes tag payload)
+    | Drafts::Move.Answer text structured failed => (accepted (reply text structured failed))
+    | Drafts::Move.Invalid reason => (ctor Result.error [Methods::Progressed, Refusal::ProviderRefusal] (ctor Refusal::ProviderRefusal.invalidArguments reason))),
+  executable: true
+}
+
+definition{
+  name: invalid,
+  parameters: [reason : String],
+  result: (Result Methods::Progressed Refusal::ProviderRefusal),
+  body: (ctor Result.error [Methods::Progressed, Refusal::ProviderRefusal] (ctor Refusal::ProviderRefusal.invalidArguments reason)),
+  executable: true
+}
+
+definition{
+  name: failedWith,
+  parameters: [effect : Effects::Effect, outcome : Bytes],
+  result: Bool,
+  body: ((wordAt outcome 0) =? 1),
+  axioms: [Quot.sound, propext],
+  executable: true
+}
+
+definition{
+  name: draftWriteWith,
+  parameters: [
+    profile : String,
+    files : Json::Json,
+    lead : HostEffect::Completed,
+    rest : (List HostEffect::Completed)
+  ],
+  result: (Result Methods::Progressed Refusal::ProviderRefusal),
+  body: (if ((project lead tag) =? (Drafts::lexiconTag)) then (if (failedWith (ctor Effects::Effect.LexiconRead) (project lead outcome)) then (accepted (hostFailure (ctor Effects::Effect.LexiconRead) (wordAt (project lead outcome) 4))) else (match rest
+    | List.nil => (moved (Drafts::write profile files (ctor Option.some [Bytes] (project lead outcome)) (ctor Option.none [Bytes])))
+    | List.cons later more => (match more
+      | List.nil => (if ((project later tag) =? (Drafts::storePutTag)) then (if (failedWith (ctor Effects::Effect.StorePut) (project later outcome)) then (accepted (hostFailure (ctor Effects::Effect.StorePut) (wordAt (project later outcome) 4))) else (moved (Drafts::write profile files (ctor Option.some [Bytes] (project lead outcome)) (ctor Option.some [Bytes] (project later outcome))))) else (refused "the host performed another effect"))
+      | List.cons again left => (refused "the host performed more than two effects")))) else (refused "the host performed another effect")),
+  axioms: [Classical.choice, Quot.sound, propext],
+  executable: true
+}
+
+definition{
+  name: draftWrite,
+  parameters: [completed : (List HostEffect::Completed), params : Methods::CallToolParams],
+  result: (Result Methods::Progressed Refusal::ProviderRefusal),
+  body: (match (argText params "profile")
+    | Option.none => (invalid "profile is not a string")
+    | Option.some profile => (match (argValue params "files")
+      | Option.none => (invalid "files is missing")
+      | Option.some files => (match completed
+        | List.nil => (moved (Drafts::write profile files (ctor Option.none [Bytes]) (ctor Option.none [Bytes])))
+        | List.cons lead rest => (draftWriteWith profile files lead rest)))),
+  axioms: [Classical.choice, Quot.sound, propext],
+  executable: true
+}
+
+definition{
+  name: draftReadWith,
+  parameters: [draft : String, path : (Option Json::Json), lead : HostEffect::Completed],
+  result: (Result Methods::Progressed Refusal::ProviderRefusal),
+  body: (if ((project lead tag) =? (Drafts::storeGetTag)) then (if (failedWith (ctor Effects::Effect.StoreGet) (project lead outcome)) then (accepted (hostFailure (ctor Effects::Effect.StoreGet) (wordAt (project lead outcome) 4))) else (moved (Drafts::read draft path (ctor Option.some [Bytes] (project lead outcome))))) else (refused "the host performed another effect")),
+  axioms: [Classical.choice, Quot.sound, propext],
+  executable: true
+}
+
+definition{
+  name: draftReadText,
+  parameters: [
+    completed : (List HostEffect::Completed),
+    params : Methods::CallToolParams,
+    draft : String
+  ],
+  result: (Result Methods::Progressed Refusal::ProviderRefusal),
+  body: (match completed
+    | List.nil => (moved (Drafts::read draft (argValue params "path") (ctor Option.none [Bytes])))
+    | List.cons lead rest => (match rest
+      | List.nil => (draftReadWith draft (argValue params "path") lead)
+      | List.cons more again => (refused "the host performed more than one effect"))),
+  axioms: [Classical.choice, Quot.sound, propext],
+  executable: true
+}
+
+definition{
+  name: draftViewWith,
+  parameters: [draft : String, path : String, view : Nat, lead : HostEffect::Completed],
+  result: (Result Methods::Progressed Refusal::ProviderRefusal),
+  body: (if ((project lead tag) =? (Drafts::storeGetTag)) then (if (failedWith (ctor Effects::Effect.StoreGet) (project lead outcome)) then (accepted (hostFailure (ctor Effects::Effect.StoreGet) (wordAt (project lead outcome) 4))) else (moved (Drafts::viewRead draft path view (ctor Option.some [Bytes] (project lead outcome))))) else (refused "the host performed another effect")),
+  axioms: [Classical.choice, Quot.sound, propext],
+  executable: true
+}
+
+definition{
+  name: draftView,
+  parameters: [
+    completed : (List HostEffect::Completed),
+    params : Methods::CallToolParams,
+    draft : String,
+    view : Nat
+  ],
+  result: (Result Methods::Progressed Refusal::ProviderRefusal),
+  body: (match (argValue params "path")
+    | Option.none => (invalid "a data or spans view needs a path")
+    | Option.some given => (match (Json::asText given)
+      | Option.none => (invalid "path is not a string")
+      | Option.some path => (match completed
+        | List.nil => (moved (Drafts::viewRead draft path view (ctor Option.none [Bytes])))
+        | List.cons lead rest => (match rest
+          | List.nil => (draftViewWith draft path view lead)
+          | List.cons more again => (refused "the host performed more than one effect"))))),
+  axioms: [Classical.choice, Quot.sound, propext],
+  executable: true
+}
+
+definition{
+  name: draftRead,
+  parameters: [completed : (List HostEffect::Completed), params : Methods::CallToolParams],
+  result: (Result Methods::Progressed Refusal::ProviderRefusal),
+  body: (match (argText params "draft")
+    | Option.none => (invalid "draft is not a string")
+    | Option.some draft => (match (argValue params "view")
+      | Option.none => (draftReadText completed params draft)
+      | Option.some given => (match (Json::asText given)
+        | Option.none => (invalid "view is not a string")
+        | Option.some name => (if (prim equal name "text" : Bool) then (draftReadText completed params draft) else (if (prim equal name "data" : Bool) then (draftView completed params draft (Drafts::viewData)) else (if (prim equal name "spans" : Bool) then (draftView completed params draft (Drafts::viewSpans)) else (invalid "view is not text, data or spans"))))))),
+  axioms: [Classical.choice, Quot.sound, propext],
+  executable: true
+}
+
+inductive{
+  name: Gathered,
+  type_parameters: [],
+  parameters: [],
+  constructors: [
+    {name: Ready, fields: [Drafts::Seen]},
+    {name: Stopped, fields: [(Result Methods::Progressed Refusal::ProviderRefusal)]}
+  ]
+}
+
+definition{
+  name: slotAfter,
+  parameters: [seen : Drafts::Seen],
+  result: Nat,
+  body: (match (project seen render)
+    | Option.none => 2
+    | Option.some outcome => (match (project seen stored)
+      | Option.none => 3
+      | Option.some done => 4)),
+  executable: true
+}
+
+definition{
+  name: slotOf,
+  parameters: [seen : Drafts::Seen, hasBase : Bool],
+  result: Nat,
+  body: (match (project seen lexicon)
+    | Option.none => 0
+    | Option.some outcome => (match (project seen base)
+      | Option.none => (if hasBase then 1 else (slotAfter seen))
+      | Option.some held => (slotAfter seen))),
+  executable: true
+}
+
+definition{
+  name: effectOfSlot,
+  parameters: [slot : Nat],
+  result: Effects::Effect,
+  body: (if (slot =? 0) then (ctor Effects::Effect.LexiconRead) else (if (slot =? 1) then (ctor Effects::Effect.StoreGet) else (ctor Effects::Effect.StorePut))),
+  executable: true
+}
+
+definition{
+  name: withOutcome,
+  parameters: [seen : Drafts::Seen, slot : Nat, outcome : Bytes],
+  result: Drafts::Seen,
+  body: (let got : (Option Bytes) := (ctor Option.some [Bytes] outcome); (if (slot =? 0) then (record Drafts::Seen {lexicon := got, base := (project seen base), render := (project seen render), stored := (project seen stored)}) else (if (slot =? 1) then (record Drafts::Seen {lexicon := (project seen lexicon), base := got, render := (project seen render), stored := (project seen stored)}) else (if (slot =? 2) then (record Drafts::Seen {lexicon := (project seen lexicon), base := (project seen base), render := got, stored := (project seen stored)}) else (record Drafts::Seen {lexicon := (project seen lexicon), base := (project seen base), render := (project seen render), stored := got}))))),
+  executable: true
+}
+
+definition{
+  name: gather,
+  parameters: [completed : (List HostEffect::Completed), hasBase : Bool, seen : Drafts::Seen],
+  result: Gathered,
+  body: (match completed
+    | List.nil => (ctor Gathered.Ready seen)
+    | List.cons entry rest => (let slot : Nat := (slotOf seen hasBase); (if (slot =? 4) then (ctor Gathered.Stopped (refused "the host performed more effects than the tool asked for")) else (if ((project entry tag) =? (tagOf (effectOfSlot slot))) then (if (failedWith (effectOfSlot slot) (project entry outcome)) then (ctor Gathered.Stopped (accepted (hostFailure (effectOfSlot slot) (wordAt (project entry outcome) 4)))) else (gather rest hasBase (withOutcome seen slot (project entry outcome)))) else (ctor Gathered.Stopped (refused "the host performed another effect")))))),
+  axioms: [Quot.sound, propext],
+  executable: true,
+  recursive_argument: completed
+}
+
+definition{
+  name: optionalText,
+  parameters: [params : Methods::CallToolParams, key : String],
+  result: (Option (Option String)),
+  body: (match (argValue params key)
+    | Option.none => (ctor Option.some [(Option String)] (ctor Option.none [String]))
+    | Option.some value => (match (Json::asText value)
+      | Option.none => (ctor Option.none [(Option String)])
+      | Option.some text => (ctor Option.some [(Option String)] (ctor Option.some [String] text)))),
+  executable: true
+}
+
+definition{
+  name: hasDraft,
+  parameters: [edit : Drafts::Edit],
+  result: Bool,
+  body: (match (project edit draft) | Option.none => false | Option.some held => true),
+  executable: true
+}
+
+definition{
+  name: draftAssembleWith,
+  parameters: [edit : Drafts::Edit, completed : (List HostEffect::Completed)],
+  result: (Result Methods::Progressed Refusal::ProviderRefusal),
+  body: (match (gather completed (hasDraft edit) (record Drafts::Seen {lexicon := (ctor Option.none [Bytes]), base := (ctor Option.none [Bytes]), render := (ctor Option.none [Bytes]), stored := (ctor Option.none [Bytes])}))
+    | Gathered.Stopped result => result
+    | Gathered.Ready seen => (moved (Drafts::assemble edit seen))),
+  axioms: [Classical.choice, Quot.sound, propext],
+  executable: true
+}
+
+definition{
+  name: draftAssemble,
+  parameters: [completed : (List HostEffect::Completed), params : Methods::CallToolParams],
+  result: (Result Methods::Progressed Refusal::ProviderRefusal),
+  body: (match (argText params "profile")
+    | Option.none => (invalid "profile is not a string")
+    | Option.some profile => (match (argText params "path")
+      | Option.none => (invalid "path is not a string")
+      | Option.some path => (match (argValue params "data")
+        | Option.none => (invalid "data is missing")
+        | Option.some data => (match (optionalText params "draft")
+          | Option.none => (invalid "draft is not a string")
+          | Option.some draft => (match (optionalText params "kind")
+            | Option.none => (invalid "kind is not a string")
+            | Option.some kind => (draftAssembleWith (record Drafts::Edit {profile := profile, draft := draft, path := path, data := data, kind := kind, header := (argValue params "header")}) completed)))))),
+  axioms: [Classical.choice, Quot.sound, propext],
+  executable: true
+}
+
+definition{
+  name: noItems,
+  parameters: [],
+  result: Json::Json,
+  body: (ctor Json::Json.array (nil Json::Json)),
+  executable: true
+}
+
+definition{
+  name: unregisteredDiagnostic,
+  parameters: [code : String],
+  result: Json::Json,
+  body: (ctor Json::Json.object (cons ("causes", (noItems)) (cons ("code", (textJson "LLC0001")) (cons ("help", (noItems)) (cons ("labels", (noItems)) (cons ("message", (textJson (prim join (cons "`" (cons code (cons "` is not a registered diagnostic code" (nil String)))) "" : String))) (cons ("notes", (noItems)) (cons ("severity", (textJson "error")) (member "spec" (textJson "lexlean/diagnostic/1")))))))))),
+  axioms: [propext],
+  executable: true
+}
+
+definition{
+  name: explainDocument,
+  parameters: [code : String],
+  result: Json::Json,
+  body: (match (Explain::entry code)
+    | Option.some text => (ctor Json::Json.object (cons ("artifacts", (noItems)) (cons ("command", (textJson "explain")) (cons ("diagnostics", (noItems)) (cons ("exit_code", (ResultJson::natJson 0)) (cons ("explanation", (textJson text)) (cons ("modules", (noItems)) (cons ("spec", (textJson "lexlean/command-result/1")) (member "success" (flagJson true))))))))))
+    | Option.none => (ctor Json::Json.object (cons ("artifacts", (noItems)) (cons ("command", (textJson "explain")) (cons ("diagnostics", (ctor Json::Json.array (cons (unregisteredDiagnostic code) (nil Json::Json)))) (cons ("exit_code", (ResultJson::natJson 2)) (cons ("modules", (noItems)) (cons ("spec", (textJson "lexlean/command-result/1")) (member "success" (flagJson false)))))))))),
+  axioms: [propext],
+  executable: true
+}
+
+definition{
+  name: explainReply,
+  parameters: [code : String],
+  result: (Result Methods::Progressed Refusal::ProviderRefusal),
+  body: (let document : Json::Json := (explainDocument code); (match (JsonWrite::writeJson document)
+    | Result.error reason => (refused "the command result of explain cannot be written")
+    | Result.ok written => (accepted (reply (prim join (cons (contentText written) (cons "\n" (nil String))) "" : String) document (match (Explain::entry code)
+      | Option.some text => false
+      | Option.none => true))))),
+  axioms: [Classical.choice, Quot.sound, propext],
+  executable: true
+}
+
+definition{
+  name: behave,
+  parameters: [completed : (List HostEffect::Completed), params : Methods::CallToolParams],
+  result: (Result Methods::Progressed Refusal::ProviderRefusal),
+  body: (if (isTool params "lexlean_explain") then (match completed
+    | List.nil => (match (argText params "code")
+      | Option.none => (ctor Result.error [Methods::Progressed, Refusal::ProviderRefusal] (ctor Refusal::ProviderRefusal.invalidArguments "code is not a string"))
+      | Option.some code => (explainReply code))
+    | List.cons entry rest => (refused "the host performed an effect that nothing asked for")) else (if (isTool params "lexlean_draft_write") then (draftWrite completed params) else (if (isTool params "lexlean_draft_read") then (draftRead completed params) else (if (isTool params "lexlean_draft_assemble") then (draftAssemble completed params) else (match (plan params)
+    | Option.none => (ctor Result.error [Methods::Progressed, Refusal::ProviderRefusal] (ctor Refusal::ProviderRefusal.invalidArguments "a file name holds a line feed, or all is true with files"))
+    | Option.some chosen => (match completed
+      | List.nil => (asking (tagOf (project chosen effect)) (project chosen payload))
+      | List.cons entry rest => (match rest
+        | List.nil => (if ((project entry tag) =? (tagOf (project chosen effect))) then (rendered params (project chosen effect) (project entry outcome)) else (refused "the host performed another effect"))
+        | List.cons more again => (refused "the host performed more than one effect")))))))),
+  axioms: [Classical.choice, Quot.sound, propext],
+  executable: true
+}
+
+definition{
+  name: kindProp,
+  parameters: [kind : String],
+  result: Json::Json,
+  body: (ctor Json::Json.object (member "type" (textJson kind))),
+  executable: true
+}
+
+definition{
+  name: nonEmptyProp,
+  parameters: [],
+  result: Json::Json,
+  body: (ctor Json::Json.object (cons ("type", (textJson "string")) (member "minLength" (ResultJson::natJson 1)))),
+  executable: true
+}
+
+definition{
+  name: rangeProp,
+  parameters: [lowest : Nat, highest : Nat],
+  result: Json::Json,
+  body: (ctor Json::Json.object (cons ("type", (textJson "integer")) (cons ("minimum", (ResultJson::natJson lowest)) (member "maximum" (ResultJson::natJson highest))))),
+  executable: true
+}
+
+definition{
+  name: stringsProp,
+  parameters: [],
+  result: Json::Json,
+  body: (ctor Json::Json.object (cons ("type", (textJson "array")) (member "items" (kindProp "string")))),
+  executable: true
+}
+
+definition{
+  name: choiceProp,
+  parameters: [one : String, other : String],
+  result: Json::Json,
+  body: (ctor Json::Json.object (cons ("type", (textJson "string")) (member "enum" (ctor Json::Json.array (cons (textJson one) (cons (textJson other) (nil Json::Json))))))),
+  executable: true
+}
+
+definition{
+  name: choiceThreeProp,
+  parameters: [one : String, two : String, three : String],
+  result: Json::Json,
+  body: (ctor Json::Json.object (cons ("type", (textJson "string")) (member "enum" (ctor Json::Json.array (cons (textJson one) (cons (textJson two) (cons (textJson three) (nil Json::Json)))))))),
+  executable: true
+}
+
+definition{
+  name: requiredList,
+  parameters: [names : (List String), built : (List Json::Json)],
+  result: Json::Json,
+  body: (match names
+    | List.nil => (ctor Json::Json.array built)
+    | List.cons head rest => (requiredList rest (prim append built (cons (textJson head) (nil Json::Json)) : (List Json::Json)))),
+  executable: true,
+  recursive_argument: names
+}
+
+definition{
+  name: objectOf,
+  parameters: [properties : (List (String * Json::Json)), required : (List String)],
+  result: Json::JsonObject,
+  body: (record Json::JsonObject {members := (cons ("type", (textJson "object")) (cons ("properties", (ctor Json::Json.object properties)) (cons ("required", (requiredList required (nil Json::Json))) (member "additionalProperties" (flagJson false)))))}),
+  executable: true
+}
+
+definition{
+  name: effectTool,
+  parameters: [name : String, description : String, schema : Json::JsonObject],
+  result: Content::Tool,
+  body: (record Content::Tool {name := name, title := (ctor Option.none [String]), icons := (ctor Option.none [(List Common::Icon)]), description := (ctor Option.some [String] description), inputSchema := schema, outputSchema := (ctor Option.none [Json::JsonObject]), annotations := (ctor Option.none [Content::ToolAnnotations]), meta := (ctor Option.none [Json::JsonObject])}),
+  executable: true
+}
+
+definition{
+  name: projectProperties,
+  parameters: [],
+  result: (List (String * Json::Json)),
+  body: (cons ("project", (nonEmptyProp)) (member "files" (stringsProp))),
+  executable: true
+}
+
+definition{
+  name: constProp,
+  parameters: [value : String],
+  result: Json::Json,
+  body: (ctor Json::Json.object (cons ("type", (textJson "string")) (member "const" (textJson value)))),
+  executable: true
+}
+
+definition{
+  name: diagnosticProp,
+  parameters: [],
+  result: Json::Json,
+  body: (ctor Json::Json.object (cons ("type", (textJson "object")) (cons ("properties", (ctor Json::Json.object (cons ("code", (kindProp "string")) (member "message" (kindProp "string"))))) (member "required" (requiredList (cons "code" (cons "message" (nil String))) (nil Json::Json)))))),
+  executable: true
+}
+
+definition{
+  name: diagnosticsProp,
+  parameters: [],
+  result: Json::Json,
+  body: (ctor Json::Json.object (cons ("type", (textJson "array")) (member "items" (diagnosticProp)))),
+  executable: true
+}
+
+definition{
+  name: engineProperties,
+  parameters: [],
+  result: (List (String * Json::Json)),
+  body: (prim append (projectProperties) (member "all" (kindProp "boolean")) : (List (String * Json::Json))),
+  executable: true
+}
+
+definition{
+  name: commandResultProperties,
+  parameters: [command : String],
+  result: (List (String * Json::Json)),
+  body: (cons ("spec", (constProp "lexlean/command-result/1")) (cons ("command", (constProp command)) (cons ("success", (kindProp "boolean")) (cons ("exit_code", (kindProp "integer")) (cons ("modules", (stringsProp)) (cons ("artifacts", (stringsProp)) (cons ("diagnostics", (diagnosticsProp)) (cons ("source_id", (kindProp "string")) (cons ("semantic_id", (kindProp "string")) (cons ("build_id", (kindProp "string")) (nil (String * Json::Json)))))))))))),
+  executable: true
+}
+
+definition{
+  name: commandResultRequired,
+  parameters: [],
+  result: (List String),
+  body: (cons "spec" (cons "command" (cons "success" (cons "exit_code" (cons "modules" (cons "artifacts" (cons "diagnostics" (nil String)))))))),
+  executable: true
+}
+
+definition{
+  name: commandResultSchema,
+  parameters: [command : String],
+  result: Json::JsonObject,
+  body: (objectOf (commandResultProperties command) (commandResultRequired)),
+  executable: true
+}
+
+definition{
+  name: formatResultSchema,
+  parameters: [],
+  result: Json::JsonObject,
+  body: (objectOf (prim append (commandResultProperties "fmt") (member "draft" (kindProp "string")) : (List (String * Json::Json))) (commandResultRequired)),
+  executable: true
+}
+
+definition{
+  name: explainResultSchema,
+  parameters: [],
+  result: Json::JsonObject,
+  body: (objectOf (cons ("spec", (constProp "lexlean/command-result/1")) (cons ("command", (constProp "explain")) (cons ("success", (kindProp "boolean")) (cons ("exit_code", (kindProp "integer")) (cons ("modules", (stringsProp)) (cons ("artifacts", (stringsProp)) (cons ("diagnostics", (diagnosticsProp)) (member "explanation" (kindProp "string"))))))))) (cons "spec" (cons "command" (cons "success" (cons "exit_code" (cons "modules" (cons "artifacts" (cons "diagnostics" (nil String))))))))),
+  executable: true
+}
+
+definition{
+  name: snapshotSchema,
+  parameters: [],
+  result: Json::JsonObject,
+  body: (record Json::JsonObject {members := (cons ("type", (textJson "object")) (cons ("properties", (ctor Json::Json.object (member "spec" (kindProp "string")))) (member "required" (requiredList (cons "spec" (nil String)) (nil Json::Json)))))}),
+  executable: true
+}
+
+definition{
+  name: engineTool,
+  parameters: [
+    name : String,
+    description : String,
+    schema : Json::JsonObject,
+    output : Json::JsonObject
+  ],
+  result: Content::Tool,
+  body: (record Content::Tool {name := name, title := (ctor Option.none [String]), icons := (ctor Option.none [(List Common::Icon)]), description := (ctor Option.some [String] description), inputSchema := schema, outputSchema := (ctor Option.some [Json::JsonObject] output), annotations := (ctor Option.none [Content::ToolAnnotations]), meta := (ctor Option.none [Json::JsonObject])}),
+  executable: true
+}
+
+definition{
+  name: draftFileSchema,
+  parameters: [],
+  result: Json::JsonObject,
+  body: (objectOf (cons ("path", (nonEmptyProp)) (member "content" (kindProp "string"))) (cons "path" (cons "content" (nil String)))),
+  executable: true
+}
+
+definition{
+  name: draftFilesProp,
+  parameters: [],
+  result: Json::Json,
+  body: (ctor Json::Json.object (cons ("type", (textJson "array")) (member "items" (ctor Json::Json.object (project (draftFileSchema) members))))),
+  executable: true
+}
+
+definition{
+  name: headerProp,
+  parameters: [],
+  result: Json::Json,
+  body: (ctor Json::Json.object (project (objectOf (cons ("name", (nonEmptyProp)) (cons ("glossaries", (stringsProp)) (cons ("imports", (stringsProp)) (member "title" (kindProp "string"))))) (cons "name" (cons "glossaries" (cons "imports" (cons "title" (nil String)))))) members)),
+  executable: true
+}
+
+definition{
+  name: gatewayTools,
+  parameters: [],
+  result: (List Content::Tool),
+  body: (cons (effectTool "lexlean_draft_write" "Write the files of a draft: the paths are admitted under the source roots of the profile, and the draft is named by its profile and by the digest of its files." (objectOf (cons ("profile", (nonEmptyProp)) (member "files" (draftFilesProp))) (cons "profile" (cons "files" (nil String))))) (cons (effectTool "lexlean_draft_read" "Read a file of a draft, or list the files of the draft when no path is given. The view data gives the module of the file as the data of sdk::read_module, and the view spans the byte ranges of its declarations as sdk::declaration_spans gives them; both are for semantic, tooling and core modules, and a prose document is stored and read as text." (objectOf (cons ("draft", (nonEmptyProp)) (cons ("path", (nonEmptyProp)) (member "view" (choiceThreeProp "text" "data" "spans")))) (cons "draft" (nil String)))) (cons (effectTool "lexlean_draft_assemble" "Assemble a semantic, tooling or core module from its data into a new draft: with kind and header the text is that of sdk::assemble, and without them the file of the draft keeps its form as sdk::write_module keeps it. The draft is named by its profile and by the digest of its files." (objectOf (cons ("profile", (nonEmptyProp)) (cons ("path", (nonEmptyProp)) (cons ("data", (kindProp "object")) (cons ("draft", (nonEmptyProp)) (cons ("kind", (choiceThreeProp "semantic" "tooling" "core")) (member "header" (headerProp))))))) (cons "profile" (cons "path" (cons "data" (nil String)))))) (cons (engineTool "lexlean_check" "Check a project with the LexLean engine: the result is what lexlean check prints with --diagnostic-format json, and a refused project is an error result that carries it." (objectOf (engineProperties) (cons "project" (nil String))) (commandResultSchema "check")) (cons (engineTool "lexlean_snapshot" "Take the semantic snapshot of a project with the LexLean engine: the result is the snapshot, and a refused project is an error result with the command result of check." (objectOf (engineProperties) (cons "project" (nil String))) (snapshotSchema)) (cons (engineTool "lexlean_format" "Format a project with the LexLean engine as lexlean fmt does, or check its formatting with check_only. A draft is named by its content: formatting one makes a new draft, whose handle is the member draft of the result." (objectOf (prim append (engineProperties) (member "check_only" (kindProp "boolean")) : (List (String * Json::Json))) (cons "project" (nil String))) (formatResultSchema)) (cons (engineTool "lexlean_build" "Build a project with the LexLean engine as lexlean build does." (objectOf (engineProperties) (cons "project" (nil String))) (commandResultSchema "build")) (cons (engineTool "lexlean_explain" "Explain a diagnostic code of LexLean: the result is what lexlean explain prints with --diagnostic-format json, and a code the registry does not hold is an error result that carries the refusal of the CLI." (objectOf (member "code" (kindProp "string")) (cons "code" (nil String))) (explainResultSchema)) (cons (effectTool "lexlean_verify" "Start the verification of a project and return its task." (objectOf (projectProperties) (cons "project" (nil String)))) (cons (effectTool "lexlean_verify_control" "Read the state of a verification task, or cancel it. The status of a verified task holds its attestationId." (objectOf (cons ("task", (nonEmptyProp)) (member "action" (choiceProp "status" "cancel"))) (cons "task" (cons "action" (nil String))))) (cons (effectTool "lexlean_lexicon_read" "Read an entry of the lexicon of a profile by the id lexlean_lexicon_search gives it, or by package::id; package narrows the read to one package. Every entry of that id is returned." (objectOf (cons ("profile", (nonEmptyProp)) (cons ("entry", (nonEmptyProp)) (member "package" (nonEmptyProp)))) (cons "profile" (cons "entry" (nil String))))) (cons (effectTool "lexlean_present" "Present the attested canonical LaTeX of a verification as an embedded resource, with its attestation ID and its envelope as structured content. The verification is named by its ID or by the digest of one of its source files; module is the path the build manifest gives a rendering, or the name or the source file of its module, and may be left out when the verification has one; a module that names none is refused with the modules there are." (objectOf (cons ("by", (choiceProp "id" "digest")) (cons ("value", (nonEmptyProp)) (member "module" (nonEmptyProp)))) (cons "by" (cons "value" (nil String))))) (cons (effectTool "lexlean_export" "Write the bundle of a verification below exports/<attestation ID> in the store and return its files as embedded resources: the attestation, its envelope, the key history, the build manifest, the canonical renderings and the sources, which a reader checks offline. The verification is named by its ID or by the digest of one of its source files." (objectOf (cons ("by", (choiceProp "id" "digest")) (member "value" (nonEmptyProp))) (cons "by" (cons "value" (nil String))))) (cons (effectTool "lexlean_attestation" "Look an attestation up by its ID or by the digest of its file: the signed envelope, with its attestationId." (objectOf (cons ("by", (choiceProp "id" "digest")) (member "value" (nonEmptyProp))) (cons "by" (cons "value" (nil String))))) (cons (effectTool "lexlean_profiles" "List the profiles of the gateway, or one profile: the name, the ID, the language, the source roots and the lexicon packages of each. A profile that holds a package of another language is not listed and is refused with LLC0103." (objectOf (member "profile" (nonEmptyProp)) (nil String))) (cons (effectTool "lexlean_lexicon_search" "Search the lexicon of a profile: the entries whose ID or whose spelling of a form contains the query without regard to ASCII case, in the order of the packages and of the entry IDs, a page at a time. The total counts every match." (objectOf (cons ("profile", (nonEmptyProp)) (cons ("query", (kindProp "string")) (cons ("package", (nonEmptyProp)) (cons ("offset", (rangeProp 0 10000)) (member "limit" (rangeProp 1 100)))))) (cons "profile" (nil String)))) (nil Content::Tool))))))))))))))))),
+  executable: true
+}
+
+theorem{
+  name: tagsAreTheModelsTags,
+  parameters: [effect : Effects::Effect],
+  statement: ((tagOf effect) = (Effects::effectTag effect)),
+  proof: cases{
+    branches: [
+      {proof: reflexivity{}, binders: [], constructor: StoreGet},
+      {proof: reflexivity{}, binders: [], constructor: StorePut},
+      {proof: reflexivity{}, binders: [], constructor: EngineCheck},
+      {proof: reflexivity{}, binders: [], constructor: EngineSnapshot},
+      {proof: reflexivity{}, binders: [], constructor: EngineFormat},
+      {proof: reflexivity{}, binders: [], constructor: EngineBuild},
+      {proof: reflexivity{}, binders: [], constructor: VerifyStart},
+      {proof: reflexivity{}, binders: [], constructor: VerifyControl},
+      {proof: reflexivity{}, binders: [], constructor: LexiconRead},
+      {proof: reflexivity{}, binders: [], constructor: AttestationLookup}
+    ],
+    scrutinee: effect
+  }
+}
+
+theorem{
+  name: namesAreTheModelsNames,
+  parameters: [effect : Effects::Effect],
+  statement: ((nameOf effect) = (Effects::effectName effect)),
+  proof: cases{
+    branches: [
+      {proof: reflexivity{}, binders: [], constructor: StoreGet},
+      {proof: reflexivity{}, binders: [], constructor: StorePut},
+      {proof: reflexivity{}, binders: [], constructor: EngineCheck},
+      {proof: reflexivity{}, binders: [], constructor: EngineSnapshot},
+      {proof: reflexivity{}, binders: [], constructor: EngineFormat},
+      {proof: reflexivity{}, binders: [], constructor: EngineBuild},
+      {proof: reflexivity{}, binders: [], constructor: VerifyStart},
+      {proof: reflexivity{}, binders: [], constructor: VerifyControl},
+      {proof: reflexivity{}, binders: [], constructor: LexiconRead},
+      {proof: reflexivity{}, binders: [], constructor: AttestationLookup}
+    ],
+    scrutinee: effect
+  }
+}
+\end{semanticmodule}
+\end{lexlean}
