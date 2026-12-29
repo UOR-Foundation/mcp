@@ -10,6 +10,10 @@ and ownership-routing evidence; it does not appoint anyone or grant access.
 The repository's [.github/CODEOWNERS](.github/CODEOWNERS) names @afflom for
 all paths, as introduced in [PR #53](https://github.com/UOR-Foundation/mcp/pull/53)
 and read again on 2026-12-29.
+The default owner is @afflom, under
+[D16](https://github.com/UOR-Foundation/.github/blob/main/toc/decisions.md) of
+the Foundation's decision log (2026-12-17). This is a default, not an accepted
+appointment.
 Accountable repository-specific decision authority and accepted maintainer
 appointments are NOT_ESTABLISHED in this directory. CODEOWNERS is not itself
 an appointment or proof of mandatory approving-review enforcement.
