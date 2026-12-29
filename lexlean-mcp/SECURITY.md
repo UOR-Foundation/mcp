@@ -47,7 +47,8 @@ What this does and does not show:
 - "Before any `Engine` call" holds because admission is a pure function. The
   provenance of both exported roots (`crates/nfc-oracle/generated/*/provenance.json`)
   records the effects `allocation` and `overflow` only, and `NF-07` and `DL-01` check
-  that record. No `Engine` is linked yet (#6), so no test observes an ordering with one.
+  that record. The crate these tests run in links no `Engine`, so none of them observes an
+  ordering with one.
 - The rows observe refusal of `..` and the other escape forms by the pure admission
   function. They do not observe symlinks, which exist only on a file system.
 - `SM-01` does not rerun the cited tests. It checks that each cited row is registered

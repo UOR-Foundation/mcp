@@ -5,13 +5,15 @@
 
 # LexLean MCP
 
-AI-assisted technical writing needs a way to check that a formal document means what its author intended, rather than trusting a language model's prose alone. LexLean MCP connects language-model clients to [LexLean](https://github.com/UOR-Foundation/LexLean) through the Model Context Protocol (MCP). Its tool layer handles formal documents, vocabulary, drafts, verification and evidence; its gateway uses the separately maintained [MCP protocol core](https://github.com/UOR-Foundation/MCP).
+AI-assisted technical writing needs a way to check that a formal document means what its author intended, rather than trusting a language model's prose alone. LexLean MCP connects language-model clients to [LexLean](https://github.com/UOR-Foundation/lexlean) through the Model Context Protocol (MCP). Its tool layer handles formal documents, vocabulary, drafts, verification and evidence; its gateway uses the [MCP protocol core](../README.md) of this repository, at the commit pinned in [.github/mcp.rev](.github/mcp.rev).
+
+This folder was the repository `UOR-Foundation/lexlean-mcp`. It was folded into [UOR-Foundation/mcp](../README.md) on 2026-12-18, and the original is [archived read-only](https://github.com/The-UOR-Foundation-Archive/lexlean-mcp). GitHub does not run the workflows under `lexlean-mcp/.github/` here, and no workflow file at the root of this repository builds or tests this folder. Issue and pull request numbers in this folder's documents refer to the archived repository; its open issues moved to [this repository's tracker](https://github.com/UOR-Foundation/mcp/issues) on 2026-12-18.
 
 **Status: a source-level implementation with recorded tests and a published v0.1.0 GitHub release, not an established production MCP service.** The modeled and executable surfaces have different evidence boundaries.
 
 [Current status](#status) · [Evaluate the project](#evaluate-the-project) · [Product model](#model) · [Repository guide](#repository) · [Tools](TOOLS.md) · [Threat model](SECURITY.md) · [Evidence](VERIFICATION.md)
 
-[![Release](https://img.shields.io/github/v/release/UOR-Foundation/lexlean-mcp)](https://github.com/UOR-Foundation/lexlean-mcp/releases) [![Product maturity: evolving](https://img.shields.io/badge/product-evolving-718096)](#status) [![License: MIT OR Apache-2.0](https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-718096)](LICENSE-MIT)
+[![Release](https://img.shields.io/github/v/release/The-UOR-Foundation-Archive/lexlean-mcp)](https://github.com/The-UOR-Foundation-Archive/lexlean-mcp/releases) [![Product maturity: evolving](https://img.shields.io/badge/product-evolving-718096)](#status) [![License: MIT OR Apache-2.0](https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-718096)](LICENSE-MIT)
 
 ## Status
 
@@ -19,7 +21,7 @@ LexLean establishes meaning over the UOR Atlas; the MCP layer adds no independen
 
 | Surface | Source and evidence boundary |
 | --- | --- |
-| Engine tools | [TOOLS.md](TOOLS.md) describes check, snapshot, format, build and explain; the gateway workspace contains behavior tests. The pinned fixture register FX-01 to FX-08 covers 298 upstream negative fixtures according to [FIXTURES.md](FIXTURES.md); 285 are in scope. QUALITY.md reports a different total, so consult the register for the exact population rather than inferring complete coverage. |
+| Engine tools | [TOOLS.md](TOOLS.md) describes check, snapshot, format, build and explain; the gateway workspace contains behavior tests. The pinned fixture register FX-01 to FX-08 covers 298 upstream negative fixtures according to [FIXTURES.md](FIXTURES.md); 285 are in scope. |
 | Profiles and drafts | [PROFILES.md](PROFILES.md), [DRAFTS.md](DRAFTS.md): the model-side profile identity (PF-01 to PF-09), language rule LLC0103, Atlas profile (293 entries, 86 modules at its recorded pin), Unicode 17.0.0 NFC decision (NF-01 to NF-15), admission, provisioning and gateway tool paths. |
 | Verification and presentation | [VERIFIER.md](VERIFIER.md), [SIGNING.md](SIGNING.md), [PRESENT.md](PRESENT.md): verification task isolation, signed records, attested presentation and export have implementation and test records. Read the limitations in those documents; these are not evidence of an accepted live deployment. |
 | Observability | [OBSERVABILITY.md](OBSERVABILITY.md): OB-01 to OB-10 model redacted records, eight indicators, alerts, trace context and notifications; OB-11 onward describes runtime telemetry and tests. Operator alert routing remains outside this implementation. |
@@ -29,7 +31,7 @@ LexLean establishes meaning over the UOR Atlas; the MCP layer adds no independen
 
 The product model uses LexLean language 1.2 notation in [src/](src/), with its compiler and imports pinned by [lexlean.lock](lexlean.lock). The claim register [model/ids.toml](model/ids.toml), generated [CONFORMANCE.md](CONFORMANCE.md), [FEATURES.md](FEATURES.md) (13 features and six journeys in the recorded model) and [OWNER-VALUES.md](OWNER-VALUES.md) describe the source, authority, owner-set parameters and registered checks. Unicode tables derive from the four pinned Unicode Character Database files and unicode-normalization 0.1.25 as described in the model inventory below. The [MODEL-CHECK.md](MODEL-CHECK.md) explains the SDK model-check boundary; [prismpm.lock](prismpm.lock) selects a development SDK candidate, not a production-service guarantee.
 
-The [v0.1.0 release record](https://github.com/UOR-Foundation/lexlean-mcp/releases/tag/v0.1.0) exists, with no attached binary assets observed. It does not establish a running public endpoint or complete deployment acceptance. The declared v0.1 scope is Streamable HTTP on loopback, one principal and no authorization; do not expose that binding as a remote multi-user service. See [deployment limitations](DEPLOYMENT.md#not-met) and the separate [hosted-binding issue](https://github.com/UOR-Foundation/lexlean-mcp/issues/83).
+The [v0.1.0 release record](https://github.com/The-UOR-Foundation-Archive/lexlean-mcp/releases/tag/v0.1.0) exists in the archived repository, with no attached binary assets observed. It does not establish a running public endpoint or complete deployment acceptance. The declared v0.1 scope is Streamable HTTP on loopback, one principal and no authorization; do not expose that binding as a remote multi-user service. See [deployment limitations](DEPLOYMENT.md#not-met) and the separate [hosted-binding issue](https://github.com/UOR-Foundation/mcp/issues/65).
 
 ## Evaluate the project
 
@@ -99,14 +101,15 @@ This is an instance of the [UOR template](https://github.com/UOR-Foundation/temp
 - [MODEL-CHECK.md](MODEL-CHECK.md) states what `prismpm check` validates on the model (MC-01 to
   MC-03), the defects planted in it, and what it lets through.
 - [SIGNING.md](SIGNING.md) states what the signer of the verification records claims
-  (SG-01 to SG-13), what is not met, and the defects planted in its gates.
-- [VERIFIER.md](VERIFIER.md) states what the verifier process claims (VP-01 to VP-06): one process
-  for each task, the queue, the cancel, the lost verifier and the sweep of its session.
+  (SG-01 to SG-21), what is not met, and the defects planted in its gates.
+- [VERIFIER.md](VERIFIER.md) states what the verifier process claims (VP-01 to VP-08): one process
+  for each task, the queue, the cancel, the lost verifier, the sweep of its session, and the
+  tool compared with the CLI.
 - [ENGINE-HOST.md](ENGINE-HOST.md) states what the engine host claims (EH-01 to EH-04): the four
   Engine calls in a program of their own, what is not met, and the defects planted in its gates.
 - [PROFILES.md](PROFILES.md) states what the profiles model claims and does not
   claim and the defects planted in its laws.
-- [DEPLOYMENT.md](DEPLOYMENT.md) states what the deployment model claims (DP-01 to DP-04), what is
+- [DEPLOYMENT.md](DEPLOYMENT.md) states what the deployment model claims (DP-01 to DP-07), what is
   not met, and the defects planted in its gates.
 - [CI.md](CI.md) describes the workflow that runs every gate that works without
   the SDK, and how to read its failures.

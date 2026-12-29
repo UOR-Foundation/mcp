@@ -1,5 +1,8 @@
 # Continuous integration without the SDK
 
+This file describes the workflows of the archived `lexlean-mcp` repository. They are kept under
+`lexlean-mcp/.github/workflows` and GitHub does not run them in this repository.
+
 `.github/workflows/lexlean.yml` runs every gate of `just vv` that does not need
 the PrismPM SDK, so a pull request has real evidence before `prismpm.lock`
 exists (#4). The template's `bootstrap` workflow is unchanged and remains the

@@ -249,7 +249,9 @@ digests, the source and semantic IDs and the lock it was exported from, and the 
 exported it. That program digest is the one the committed export `mcp_lifecycle` of the same root
 records: the compiled program does not depend on the compiler that exported it, while the
 generated `src/lib.rs` does. CI rebuilds the core and the job fails unless the record is
-reproduced; lexlean-mcp checks the program digest.
+reproduced. The gateway of `lexlean-mcp/` is another program over the same modules, so it is
+held to the module sources at its pin and not to this digest
+([GATEWAY.md](lexlean-mcp/GATEWAY.md#the-core)).
 
 ## Planted defects
 
