@@ -42,7 +42,7 @@ on another, and requires the same class and result and no record. It runs by nam
 verification succeeds (VERIFIER.md).
 
 **The count.** The model stated 273 fixtures, the count of issue #10 at an older LexLean. The
-register at v0.4.0 holds 297: 252 F4, 1 F7, 32 verify and 13 excluded, so 285 are in
+register at v0.4.0 holds 298: 252 F4, 1 F7, 32 verify and 13 excluded, so 285 are in
 scope. The model now states 285, and `QM-07` recomputes it from the register.
 
 **What it does not show.** `lexlean_verify` against the CLI on `uor-atlas`, which takes about three

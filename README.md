@@ -12,14 +12,15 @@
 
 The source targets [Model Context Protocol](https://modelcontextprotocol.io) revision
 `2026-07-28`, implemented as a server protocol core in
-[LexLean](https://github.com/UOR-Foundation/LexLean).
+[LexLean](https://github.com/UOR-Foundation/lexlean).
 
 Conformance to MCP is established only by MCP's own oracles: the
 `2026-07-28` schema and the `modelcontextprotocol/conformance` suite, run
-against a conformance build of this core with the suite's fixture tools. The
-same core artifact, by digest, is linked unchanged by
-[the LexLean MCP server](lexlean-mcp/)
-and by any other LexLean-authored MCP server.
+against a conformance build of this core with the suite's fixture tools.
+[The LexLean MCP server](lexlean-mcp/) builds its gateway from this core's
+LexLean sources at the commit pinned in
+[`lexlean-mcp/.github/mcp.rev`](lexlean-mcp/.github/mcp.rev). It does not link
+the conformance build's artifact ([GATEWAY.md](lexlean-mcp/GATEWAY.md#the-core)).
 
 ## Start here
 
@@ -34,7 +35,7 @@ For a source-level evaluation, no installation is necessary:
 The protocol core is modeled in LexLean language 1.2 under `src/` (project
 `lexlean.toml`, module prefix `UorMcp`, locked by `lexlean.lock`). It
 type-checks, builds and verifies under Lean 4.32.1 with an exact axiom policy
-on every declaration and no `sorry`. The historical [oracle run 40534826655](https://github.com/UOR-Foundation/MCP/actions/runs/40534826655), at `fbafa98c`, passed 37 of 37 required scenarios and 12 of 13 not-scored scenarios; one not-scored scenario was skipped by the suite. [CONFORMANCE-RUN.md](CONFORMANCE-RUN.md) binds that result to the tested core and pinned suite, and records the limits. These are bounded historical results, not an assertion that every current revision, feature or deployment conforms. No GitHub release is published at the inspected revision.
+on every declaration and no `sorry`. The historical [oracle run 40534826655](https://github.com/UOR-Foundation/mcp/actions/runs/40534826655), at `fbafa98c`, passed 37 of 37 required scenarios and 12 of 13 not-scored scenarios; one not-scored scenario was skipped by the suite. [CONFORMANCE-RUN.md](CONFORMANCE-RUN.md) binds that result to the tested core and pinned suite, and records the limits. These are bounded historical results, not an assertion that every current revision, feature or deployment conforms. No GitHub release is published at the inspected revision.
 
 | Module | Source of |
 | --- | --- |
@@ -53,12 +54,12 @@ on every declaration and no `sorry`. The historical [oracle run 40534826655](htt
 | `Extension` | the interface through which a tool layer contributes tools, resources, resource templates and prompts (the `Provider` record) |
 | `Dispatch` | dispatch from a validated request to a reply or a typed refusal, parameterized over the `Provider` |
 | `Utf8`, `JsonText`, `JsonRead`, `JsonWrite`, `JsonCodec` | the JSON text codec: RFC 3629 validation, a parser from bytes to `Json` and an encoder back, with typed refusals, against the pinned JSONTestSuite ([JSON-CODEC.md](JSON-CODEC.md)) |
-| `JsonGate`, `JsonExamples`, `JsonRoundTrip` | theorems about the codec |
+| `JsonGate`, `JsonExamples`, `JsonRoundTrip`, `JsonWriteLaws` | theorems about the codec |
 | `Envelope` | the result envelope: `resultType` and `_meta` `io.modelcontextprotocol/serverInfo` |
 | `Param`, `Base64`, `Http`, `HeaderLaws` | the HTTP exchange as data: header fields read without regard to case, repeated and malformed fields refused, the Base64 sentinel decoded, `Mcp-Param` headers compared by kind, and theorems about them ([LIFECYCLE.md](LIFECYCLE.md)) |
 | `RpcWire`, `ResultJson`, `Status`, `Frame` | JSON-RPC faults before a request exists, the result bodies of `server/discover`, `tools/list`, `tools/call`, `resources/list`, `resources/read`, `resources/templates/list`, `prompts/list`, `prompts/get` and `completion/complete` as JSON, the HTTP status of every outcome with kernel-checked theorems, and the first-order frame that is the boundary encoding |
 | `Serve`, `Fixture`, `Crowd` | the pipeline from an encoded request to an encoded response, and its production roots `fixtureRun` over the tool catalog of the conformance fixture and `crowdRun` over a catalog of 60 tools ([LIFECYCLE.md](LIFECYCLE.md), [TOOLS.md](TOOLS.md)) |
-| `Sha256`, `Hmac`, `RequestState`, `InputGuard`, `Interact`, `InputFixture`, `InputLaws` | input-required results (SEP-2322): SHA-256 and HMAC-SHA-256 with the RFC 4231 test cases as theorems, the tamper-evident `requestState` sealed and opened under the host's key, the guard that opens a presented state and validates `inputResponses` before a tool runs and seals the state a tool hands out, the interactive tool engine, the eight input-required tools of the conformance fixture, and their theorems ([INPUT-REQUIRED.md](INPUT-REQUIRED.md)) |
+| `Sha256`, `Hmac`, `RequestState`, `InputGuard`, `Interact`, `InputFixture`, `InputLaws`, `SealLaws`, `ScopeLaws` | input-required results (SEP-2322): SHA-256 and HMAC-SHA-256 with the RFC 4231 test cases as theorems, the tamper-evident `requestState` sealed and opened under the host's key, the guard that opens a presented state and validates `inputResponses` before a tool runs and seals the state a tool hands out, the interactive tool engine, the eight input-required tools of the conformance fixture, and their theorems ([INPUT-REQUIRED.md](INPUT-REQUIRED.md)) |
 | `Numeric`, `JsonEq`, `Schema`, `Admission`, `Sanitize`, `Tools`, `ToolLaws` | the tools layer: number comparison, JSON equality, a JSON Schema 2020-12 validator, catalog admission and the parameter rules derived from `x-mcp-header`, output sanitization, `tools/list` and `tools/call`, the rate-limit decision, and their theorems ([TOOLS.md](TOOLS.md)) |
 | `Resources`, `ResourceFixture`, `ResourceLaws` | the resources layer: `resources/list`, `resources/read`, `resources/templates/list`, `prompts/list`, `prompts/get` and `completion/complete`, their refusals and cache hints, the catalogs of the conformance fixture, and their theorems ([RESOURCES.md](RESOURCES.md)) |
 | `Transport`, `TransportLaws` | the Streamable HTTP transport: the response event stream and its framing, the `Accept` negotiation, the `Origin` and `Host` allow-list against DNS rebinding, and their theorems ([TRANSPORT.md](TRANSPORT.md)) |
@@ -70,13 +71,14 @@ but the method is not dispatched), server notifications other than progress and 
 status, and host effects (sockets, the loopback binding, closing a stream). The core keeps no
 state: the host holds the task table ([TASKS.md](TASKS.md)).
 
-- The claim registers in `model/` hold the JSON text codec (JC-01 to JC-14), the
+- The claim registers in `model/` hold the JSON text codec (JC-01 to JC-16), the
   stateless lifecycle and HTTP header capabilities of #7 (LC-01 to LC-16, HH-01 to HH-13),
-  the tools of #8 (TL-01 to TL-18), the resources, resource templates, prompts,
+  the tools of #8 (TL-01 to TL-19), the resources, resource templates, prompts,
   completion and caching capabilities of #9 (RP-01 to RP-19), the Streamable HTTP
   transport of #11 (SH-01 to SH-10), the input-required results of #10
-  (IR-01 to IR-19) and the tasks extension of #12 (TK-01 to TK-16).
-  The conformance build and the oracle run of #13 (CF-01 to CF-07) are in
+  (IR-01 to IR-19), the tasks extension of #12 (TK-01 to TK-17) and the provider
+  host effects of #39 (PE-01 to PE-09, [PROVIDER-EFFECTS.md](PROVIDER-EFFECTS.md)).
+  The conformance build and the oracle run of #13 (CF-01 to CF-08) are in
   [CONFORMANCE-RUN.md](CONFORMANCE-RUN.md): the pinned suite's server scenarios and the
   2026-07-28 schema are run over the served core, and that file lists, scenario by scenario,
   what passes and what does not. No other protocol capability is registered and none is

@@ -21,7 +21,7 @@ bounded evidence list, not an exhaustive historical contributor census.
 | GitHub account | Accepted work | Evidence |
 | --- | --- | --- |
 | @afflom | Repository standards | [PR #53](https://github.com/UOR-Foundation/mcp/pull/53) |
-| @humuhumu33 | Pinned LexLean release/v0.4 integration | [PR #49](https://github.com/UOR-Foundation/mcp/pull/49) |
+| @trinityinvestor | Pinned LexLean release/v0.4 integration | [PR #49](https://github.com/UOR-Foundation/mcp/pull/49) |
 | @Knapp-Kevin | README and local branding placeholder | [PR #54](https://github.com/UOR-Foundation/mcp/pull/54) |
 
 ## Changes and community roles

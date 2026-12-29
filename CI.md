@@ -52,9 +52,10 @@ comparison in the `verify` job. Move `.github/lexlean.rev` and `lexlean.lock` in
 one commit, and run `cargo xtask export` (below) in it: a new compiler can change
 the descriptor digest of a target as well as the packages it exports.
 
-The pin names a commit that is not yet a LexLean release (the SM-37
-`nested_induction` form, stacked on DF-19 in LexLean#292). The pin moves to a
-LexLean release before an MCP release is cut.
+The pin names a commit on LexLean's `release/v0.4` branch, chosen because it has
+the SM-37 `nested_induction` form, which the v0.4.0 release does not. LexLean
+v0.4.3 is the first release that contains the commit. The pin moves to a LexLean
+release before an MCP release is cut.
 
 Every third-party action is pinned by its full commit SHA, and the elan and
 cargo-deny archives are pinned by version and SHA-256 and checked before they
