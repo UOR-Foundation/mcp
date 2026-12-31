@@ -11,3 +11,13 @@
 | Governance and authority | [GOVERNANCE.md](../GOVERNANCE.md), [AGENTS.md](../AGENTS.md), [SECURITY.md](../SECURITY.md) |
 
 Accountable project appointments must be established by the accepted Foundation process; no new appointment is asserted.
+
+## Repository implementation boundaries
+
+- [Repository architecture and source boundaries](architecture/repository-boundaries.md).
+
+## Embedded architecture registers
+
+These are existing component entrypoints and retain their own local verification scope. They do not inherit root qualification.
+
+- [lexlean-mcp/ARCHITECTURE_INDEX.md](../lexlean-mcp/ARCHITECTURE_INDEX.md)
